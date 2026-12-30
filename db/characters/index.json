@@ -35,6 +35,13 @@
     "active": true
   },
   {
+    "id": "rintaro",
+    "file": "rintaro.json",
+    "name": "リンタロウ・ネオ",
+    "callName": "リンタロウ",
+    "active": true
+  },
+  {
     "id": "rio",
     "file": "rio.json",
     "name": "リオ・アーモンド",
@@ -46,6 +53,13 @@
     "file": "weatherby.json",
     "name": "ウェザビィ・マイナン",
     "callName": "ウェザビィ",
+    "active": true
+  },
+  {
+    "id": "yukito",
+    "file": "yukito.json",
+    "name": "小夜 雪兎",
+    "callName": "雪兎",
     "active": true
   }
 ]

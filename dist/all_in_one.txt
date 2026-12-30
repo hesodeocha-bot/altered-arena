@@ -1,6 +1,6 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T14:35:38.197Z
-Files: 20
+Generated: 2026-12-30T14:36:20.009Z
+Files: 22
 
 ===== FILE: index.html =====
 <!DOCTYPE html>
@@ -2099,6 +2099,25 @@ body {
 }
 
 
+===== FILE: db/characters/rintaro.json =====
+{
+  "id": "rintaro",
+  "name": "リンタロウ・ネオ",
+  "callName": "リンタロウ",
+  "active": true,
+  "tags": ["前衛", "格闘"],
+  "stats": { "melee": 87, "ranged": 35, "mobility": 88, "sense": 70, "tactics": 62 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 10 },
+  "gears": ["alabaster", "motor_gale"],
+  "skills": ["body_strength", "pf_superconduct", "inner_burst", "tenacity", "gale_fist"],
+  "profile": {
+    "visual": "重い暗褐色おかっぱ頭に道着風トップス",
+    "personality": "馬鹿真面目で謙虚な空手少年。奇策や不意打ちを嫌い座学が大の苦手。直線的な突きで距離を詰める柔軟格闘。",
+    "voice": "一人称「自分」、二人称「～さん」。「押忍」「～ッス」の体育会系後輩口調。"
+  }
+}
+
+
 ===== FILE: db/characters/rio.json =====
 {
   "id": "rio",
@@ -2133,5 +2152,24 @@ body {
     "visual": "波打つ黒髪と冷徹なサファイアブルーの切れ長瞳、コルセット状暗色スカートと白ブラウス",
     "personality": "冷淡で厭世的なニヒリスト。情緒的繋がりを否定しオルタードを冷笑しつつ力のみを磨くPF災害孤児。移動狙撃と超高速白兵戦を切り替える。",
     "voice": "一人称「私」、二人称「お前」。「～だ」「～だな」の男性的で皮肉混じりなクール口調。"
+  }
+}
+
+
+===== FILE: db/characters/yukito.json =====
+{
+  "id": "yukito",
+  "name": "小夜 雪兎",
+  "callName": "雪兎",
+  "active": true,
+  "tags": ["前衛", "剣士"],
+  "stats": { "melee": 90, "ranged": 62, "mobility": 88, "sense": 84, "tactics": 78 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 15 },
+  "gears": ["wolf_fang", "alabaster"],
+  "skills": ["body_strength", "pf_superconduct", "wide_feeler", "blizzard_draw"],
+  "profile": {
+    "visual": "黒髪黒瞳に書生風の着物袴、皺一つない端正な佇まい",
+    "personality": "真面目で正義感強い優等生。潔癖でお人好しだが時に嫌味や風刺も放つ。雪山流剣術道場の跡取りで弱者庇護の信念。",
+    "voice": "一人称「私」、二人称「あなた」「～殿」。丁寧な「です・ます」敬語。"
   }
 }
