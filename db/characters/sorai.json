@@ -1,0 +1,16 @@
+{
+  "id": "sorai",
+  "name": "蒼雷",
+  "callName": "蒼雷",
+  "active": true,
+  "tags": ["前衛", "格闘"],
+  "stats": { "melee": 96, "ranged": 70, "mobility": 88, "sense": 85, "tactics": 78 },
+  "pf": { "pr": 120, "pf": 100, "feeler": 15 },
+  "gears": ["alabaster", "noir"],
+  "skills": ["body_strength", "pf_superconduct", "inner_burst", "extreme_vision", "power_throw"],
+  "profile": {
+    "visual": "青い蓬髪と深い顔傷・バンデージのカンフースーツ",
+    "personality": "無駄口と馴れ合いを嫌う寡黙ストイックな孤高拳法家。発勁と指向性ノワール破壊を操る。",
+    "voice": "一人称「俺」、二人称「貴様」または呼び捨て。抑揚を排した低く短く苛烈な口調。"
+  }
+}
