@@ -585,3 +585,5 @@ body {
 .unit-a, .unit-b, .order-chip, .quote-speaker-badge[data-unit] {
   cursor: help;
 }
+.ev-row.type-trap { border-left: 3px solid #b45309; background: #fffbeb; }
+.ev-badge.trap { background: #b45309; color: #fff; }
