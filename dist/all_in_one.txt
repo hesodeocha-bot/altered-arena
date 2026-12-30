@@ -1,0 +1,2025 @@
+# Altered Arena Project Bundle (v2.0.0)
+Generated: 2026-12-30T13:06:04.145Z
+Files: 19
+
+===== FILE: index.html =====
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALTERED ARENA // 星励演武 v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./viewer/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-tag">STARLIT ARENA SYSTEM</div>
+      <h1 class="brand-title">ALTERED ARENA <span id="dbVersionBadge" class="ver-badge">v--</span></h1>
+    </div>
+    <nav class="main-tabs" id="mainTabs">
+      <button class="main-tab active" data-view="replay">REPLAY</button>
+      <button class="main-tab" data-view="prompt">PROMPT</button>
+      <button class="main-tab" data-view="db">DATABASE</button>
+    </nav>
+  </header>
+  <div class="hazard-stripe"></div>
+
+  <main class="shell">
+    <div id="loadError" class="alert-box hidden"></div>
+
+    <!-- REPLAY VIEW -->
+    <section id="view-replay" class="view active">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">MATCH LOADER</span>
+          <div class="row-gap">
+            <select id="archiveSelect" class="ctrl">
+              <option value="">アーカイブから選択...</option>
+            </select>
+            <button id="togglePasteBtn" class="btn">JSON貼付</button>
+          </div>
+        </div>
+        <div id="pasteArea" class="paste-area hidden">
+          <textarea id="jsonInput" class="textarea" placeholder="AI Studioが出力した試合JSONをそのまま貼り付けてください（コードブロック```json付きでもOK）"></textarea>
+          <div class="row-gap">
+            <button id="playJsonBtn" class="btn btn-acid">リプレイ再生</button>
+            <button id="clearJsonBtn" class="btn">クリア</button>
+          </div>
+          <div id="jsonErr" class="err-text"></div>
+        </div>
+      </div>
+      <div id="replayContainer"></div>
+    </section>
+
+    <!-- PROMPT BUILDER VIEW -->
+    <section id="view-prompt" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">PROMPT GENERATOR // AI STUDIO</span>
+          <div class="row-gap">
+            <button id="randMatchBtn" class="btn">ランダム選出</button>
+            <button id="resetMatchBtn" class="btn">リセット</button>
+          </div>
+        </div>
+        <p class="muted-note">出場する6人とエリアを選ぶと、<strong>その6人が使う武器・スキル・タグだけを自動抽出</strong>して最新ルールと結合します。</p>
+
+        <div class="builder-grid">
+          <div class="team-box team-a-box">
+            <div class="team-box-head">
+              <span>SQUAD A</span>
+              <input id="teamAName" class="ctrl" value="スクワッドA" placeholder="スクワッドA名">
+            </div>
+            <div id="pickTeamA" class="char-pick-grid"></div>
+          </div>
+
+          <div class="team-box team-b-box">
+            <div class="team-box-head">
+              <span>SQUAD B</span>
+              <input id="teamBName" class="ctrl" value="スクワッドB" placeholder="スクワッドB名">
+            </div>
+            <div id="pickTeamB" class="char-pick-grid"></div>
+          </div>
+        </div>
+
+        <div class="arena-row">
+          <label class="field-label">ARENA</label>
+          <select id="arenaSelect" class="ctrl"></select>
+          <input id="matchMemo" class="ctrl flex1" placeholder="任意：演出指示・天候指定など">
+        </div>
+
+        <div class="copy-bar">
+          <button id="copyFullPromptBtn" class="btn btn-acid">フルプロンプトをコピー（通常用）</button>
+          <button id="copySysPromptBtn" class="btn">共通部のみコピー（System Instructions）</button>
+          <button id="copyCardPromptBtn" class="btn">差分のみコピー（対戦カード＋6人）</button>
+        </div>
+        <div id="copyStatus" class="copy-status"></div>
+        <textarea id="promptPreview" class="textarea tall" readonly placeholder="ここに生成結果が表示されます（コピー失敗時はここから手動コピーできます）"></textarea>
+      </div>
+    </section>
+
+    <!-- DATABASE VIEW -->
+    <section id="view-db" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">MASTER DATABASE (SSOT)</span>
+          <div class="sub-tabs" id="dbTabs">
+            <button class="sub-tab active" data-db="skills">SKILLS</button>
+            <button class="sub-tab" data-db="gears">GEARS</button>
+            <button class="sub-tab" data-db="characters">CHARACTERS</button>
+            <button class="sub-tab" data-db="arenas">ARENAS</button>
+            <button class="sub-tab" data-db="states">STATES</button>
+          </div>
+        </div>
+        <div id="dbFilters" class="filter-bar"></div>
+        <div id="dbContainer" class="db-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="infoPopup" class="popup hidden"></div>
+  <script src="./viewer/app.js"></script>
+</body>
+</html>
+
+
+===== FILE: viewer/app.js =====
+(function () {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+  const TIMING_JP = {
+    ALL: "すべて",
+    PASSIVE: "常時",
+    PRE_TURN: "ターン開始",
+    FREE: "予備",
+    MOVE: "移動",
+    ACTION: "主行動",
+    ATTACK_MOD: "攻撃時",
+    ON_HIT: "命中時",
+    REACTION: "被弾時",
+    ON_FATAL: "致命時"
+  };
+
+  const ORIGIN_JP = { common: "共通", gear: "装備", personal: "個人" };
+
+  function fmtPfLabel(s) {
+    if (s.pfMode === "free" || s.pfCost === 0 && s.pfMode !== "weapon" && s.pfMode !== "range") return "消費PF 0";
+    if (s.pfMode === "add") return `武器PF +${s.pfCost}`;
+    if (s.pfMode === "range") return `追加PF ${s.pfCost}～`;
+    if (s.pfMode === "weapon") return "使用武器PF";
+    return `消費PF ${s.pfCost}`;
+  }
+
+  const DB = {
+    version: null, tags: [], arenas: [], gears: [], skills: [], states: [], characters: [], matches: [],
+    coreMd: "", schemaMd: "",
+    tagById: {}, gearById: {}, gearByName: {}, skillById: {}, skillByName: {}, stateByName: {}, charById: {}
+  };
+
+  let CURRENT_MATCH = null;
+  let ACTIVE_TURN = "all";
+  let ACTIVE_DB_TAB = "skills";
+  let SKILL_FILTER = "ALL";
+  const PICK_A = [];
+  const PICK_B = [];
+  let TOKEN_RE = null;
+
+  const $ = id => document.getElementById(id);
+
+  const fetchJson = async url => {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(`${url} (${r.status})`);
+    return r.json();
+  };
+  const fetchText = async url => {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(`${url} (${r.status})`);
+    return r.text();
+  };
+
+  async function init() {
+    try {
+      const [ver, tags, arenas, gears, sCom, sGear, sPer, states, charIdx, matchIdx, coreMd, schemaMd] = await Promise.all([
+        fetchJson("./db/version.json"),
+        fetchJson("./db/tags.json"),
+        fetchJson("./db/arenas.json"),
+        fetchJson("./db/gears.json"),
+        fetchJson("./db/skills/common.json"),
+        fetchJson("./db/skills/gear.json"),
+        fetchJson("./db/skills/personal.json"),
+        fetchJson("./db/states.json"),
+        fetchJson("./db/characters/index.json").catch(() => []),
+        fetchJson("./matches/index.json").catch(() => []),
+        fetchText("./rules/core.md"),
+        fetchText("./rules/schema.md")
+      ]);
+
+      DB.version = ver;
+      DB.tags = tags;
+      DB.arenas = arenas;
+      DB.gears = gears;
+      DB.skills = [...sCom, ...sGear, ...sPer];
+      DB.states = states;
+      DB.matches = matchIdx;
+      DB.coreMd = coreMd;
+      DB.schemaMd = schemaMd;
+
+      DB.characters = await Promise.all(
+        charIdx.filter(c => c.active !== false).map(c => fetchJson(`./db/characters/${c.file}`))
+      );
+
+      DB.tags.forEach(t => DB.tagById[t.id] = t);
+      DB.gears.forEach(g => { DB.gearById[g.id] = g; DB.gearByName[g.name] = g; });
+      DB.skills.forEach(s => { DB.skillById[s.id] = s; DB.skillByName[s.name] = s; });
+      DB.states.forEach(st => DB.stateByName[st.name] = st);
+      DB.characters.forEach(c => DB.charById[c.id] = c);
+
+      const keys = [...new Set([...Object.keys(DB.skillByName), ...Object.keys(DB.stateByName)])]
+        .filter(Boolean).sort((a, b) => b.length - a.length);
+      TOKEN_RE = keys.length ? new RegExp("(" + keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "g") : null;
+
+      $("dbVersionBadge").textContent = "v" + ver.version;
+      renderArchiveSelect();
+      renderBuilder();
+      renderDb();
+      renderReplay();
+    } catch (e) {
+      const box = $("loadError");
+      box.textContent = "DB読込エラー: " + e.message;
+      box.classList.remove("hidden");
+    }
+  }
+
+  function fmtText(raw) {
+    const s = esc(raw);
+    if (!TOKEN_RE) return s;
+    return s.replace(TOKEN_RE, m => {
+      if (DB.skillByName[m]) return `<span class="tip" tabindex="0" data-skill="${esc(m)}">${esc(m)}</span>`;
+      if (DB.stateByName[m]) return `<span class="tip-state" tabindex="0" data-state="${esc(m)}">${esc(m)}</span>`;
+      return m;
+    });
+  }
+
+  const skillChip = id => {
+    const s = DB.skillById[id];
+    if (!s) return esc(id);
+    return `<span class="tip" tabindex="0" data-skill="${esc(s.name)}">${esc(s.name)}</span>`;
+  };
+  const gearChip = raw => {
+    const [id, cnt] = String(raw).split(":");
+    const g = DB.gearById[id];
+    if (!g) return esc(raw);
+    return `<span class="tip-gear" tabindex="0" data-gear="${esc(id)}">${esc(g.name)}${cnt ? "×" + esc(cnt) : ""}</span>`;
+  };
+
+  // Popup
+  const popup = $("infoPopup");
+  function showPopup(el, x, y) {
+    const sk = el.dataset.skill;
+    const st = el.dataset.state;
+    const gr = el.dataset.gear;
+    if (sk && DB.skillByName[sk]) {
+      const d = DB.skillByName[sk];
+      const tJp = TIMING_JP[d.timing] || d.timing;
+      const altJp = d.altTiming ? ` / ${TIMING_JP[d.altTiming] || d.altTiming}` : "";
+      popup.innerHTML = `<div class="popup-title">${esc(d.name)}</div>
+        <div class="db-meta">${esc(ORIGIN_JP[d.origin] || d.origin)} ／ ${esc(tJp + altJp)} ／ ${esc(fmtPfLabel(d))} ／ ${d.stackable ? "重複可" : "排他"}</div>
+        <div class="db-meta">条件：${esc(d.require)}</div>
+        <div>${esc(d.summary)}</div>`;
+    } else if (st && DB.stateByName[st]) {
+      const d = DB.stateByName[st];
+      popup.innerHTML = `<div class="popup-title">状態：${esc(d.name)}</div><div>${esc(d.desc)}</div>`;
+    } else if (gr && DB.gearById[gr]) {
+      const g = DB.gearById[gr];
+      popup.innerHTML = `<div class="popup-title">${esc(g.name)}（${g.category === "melee" ? "白兵" : "射撃"}）</div>
+        <div class="db-meta">威力:${g.dmg} ／ 射程:${g.range} ／ 弾速:${g.speed} ／ ガード:${g.guard} ／ 消費PF:${g.pfCost}</div>
+        <div class="db-meta">スキル：${(g.skills || []).map(id => esc(DB.skillById[id]?.name || id)).join(", ")}</div>
+        <div>${esc(g.desc)}</div>`;
+    } else return;
+    popup.classList.remove("hidden");
+    const r = popup.getBoundingClientRect();
+    popup.style.left = Math.min(window.innerWidth - r.width - 10, Math.max(10, x + 12)) + "px";
+    popup.style.top = Math.min(window.innerHeight - r.height - 10, Math.max(10, y + 12)) + "px";
+  }
+  document.addEventListener("mouseover", e => {
+    const t = e.target.closest("[data-skill],[data-state],[data-gear]");
+    if (t) showPopup(t, e.clientX, e.clientY);
+  });
+  document.addEventListener("mouseout", e => {
+    if (e.target.closest("[data-skill],[data-state],[data-gear]")) popup.classList.add("hidden");
+  });
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-skill],[data-state],[data-gear]");
+    if (t) showPopup(t, e.clientX, e.clientY);
+    else popup.classList.add("hidden");
+  });
+
+  // Main Tabs
+  document.querySelectorAll(".main-tab").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".main-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active");
+      $("view-" + btn.dataset.view).classList.add("active");
+    };
+  });
+
+  // Archive & JSON Loader
+  function renderArchiveSelect() {
+    const sel = $("archiveSelect");
+    sel.innerHTML = `<option value="">アーカイブ (${DB.matches.length}件)...</option>` +
+      DB.matches.map(m => `<option value="${esc(m.file)}">${esc(m.date)} | ${esc(m.teamA)} vs ${esc(m.teamB)} (v${esc(m.dbVersion)})</option>`).join("");
+    sel.onchange = async () => {
+      if (!sel.value) return;
+      try {
+        CURRENT_MATCH = await fetchJson(`./matches/${sel.value}`);
+        ACTIVE_TURN = "all";
+        renderReplay();
+      } catch (err) {
+        $("jsonErr").textContent = "読込失敗: " + err.message;
+      }
+    };
+  }
+
+  function extractJsonString(input) {
+    const s = String(input || "").trim();
+    const start = s.indexOf("{");
+    const end = s.lastIndexOf("}");
+    if (start === -1 || end === -1 || end <= start) return s;
+    return s.slice(start, end + 1);
+  }
+
+  $("togglePasteBtn").onclick = () => $("pasteArea").classList.toggle("hidden");
+  $("clearJsonBtn").onclick = () => { $("jsonInput").value = ""; $("jsonErr").textContent = ""; };
+  $("playJsonBtn").onclick = () => {
+    try {
+      CURRENT_MATCH = JSON.parse(extractJsonString($("jsonInput").value));
+      ACTIVE_TURN = "all";
+      $("jsonErr").textContent = "";
+      $("pasteArea").classList.add("hidden");
+      renderReplay();
+    } catch (e) {
+      $("jsonErr").textContent = "JSONエラー: " + e.message;
+    }
+  };
+
+  // Prompt Builder
+  function renderBuilder() {
+    const renderSide = (elId, arr, other, cls) => {
+      $(elId).innerHTML = DB.characters.map(c => {
+        const picked = arr.includes(c.id);
+        const blocked = other.includes(c.id) || (!picked && arr.length >= 3);
+        return `<button class="char-chip ${picked ? cls : ""} ${blocked ? "disabled" : ""}" data-id="${esc(c.id)}" ${blocked ? "disabled" : ""}>
+          <div class="c-name">${esc(c.callName)}</div>
+          <div class="c-sub">${esc((c.tags || []).join(" / "))}</div>
+        </button>`;
+      }).join("");
+      $(elId).querySelectorAll(".char-chip").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.id;
+          const i = arr.indexOf(id);
+          if (i >= 0) arr.splice(i, 1);
+          else if (arr.length < 3 && !other.includes(id)) arr.push(id);
+          renderBuilder();
+        };
+      });
+    };
+    renderSide("pickTeamA", PICK_A, PICK_B, "sel-a");
+    renderSide("pickTeamB", PICK_B, PICK_A, "sel-b");
+
+    const aSel = $("arenaSelect");
+    const prev = aSel.value;
+    aSel.innerHTML = `<option value="RANDOM">ランダム</option>` +
+      DB.arenas.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
+    if (prev) aSel.value = prev;
+  }
+
+  $("randMatchBtn").onclick = () => {
+    PICK_A.length = 0; PICK_B.length = 0;
+    const pool = [...DB.characters].sort(() => Math.random() - 0.5).slice(0, 6);
+    pool.slice(0, 3).forEach(c => PICK_A.push(c.id));
+    pool.slice(3, 6).forEach(c => PICK_B.push(c.id));
+    renderBuilder();
+  };
+  $("resetMatchBtn").onclick = () => { PICK_A.length = 0; PICK_B.length = 0; renderBuilder(); $("promptPreview").value = ""; };
+
+  function buildPromptParts() {
+    const selectedChars = [...PICK_A, ...PICK_B].map(id => DB.charById[id]).filter(Boolean);
+    const gearIds = new Set();
+    const skillIds = new Set(DB.skills.filter(s => s.origin === "common").map(s => s.id));
+    selectedChars.forEach(c => {
+      (c.gears || []).forEach(g => gearIds.add(String(g).split(":")[0]));
+      (c.skills || []).forEach(s => skillIds.add(s));
+    });
+    const usedGears = [...gearIds].map(id => DB.gearById[id]).filter(Boolean);
+    usedGears.forEach(g => (g.skills || []).forEach(s => skillIds.add(s)));
+    const usedSkills = [...skillIds].map(id => DB.skillById[id]).filter(Boolean);
+
+    const aVal = $("arenaSelect").value;
+    const targetArenas = aVal === "RANDOM" ? DB.arenas : DB.arenas.filter(a => a.id === aVal);
+    const tagIds = new Set();
+    targetArenas.forEach(a => (a.tags || []).forEach(t => tagIds.add(t)));
+    const usedTags = [...tagIds].map(id => DB.tagById[id]).filter(Boolean);
+
+    const sys = [
+      DB.coreMd.trim(),
+      "\n## 状態定義\n" + DB.states.map(s => `- ${s.name}: ${s.desc}`).join("\n"),
+      "\n" + DB.schemaMd.trim()
+    ].join("\n\n");
+
+    const cardObj = {
+      dbVersion: DB.version.version,
+      teamA: { name: $("teamAName").value || "スクワッドA", members: PICK_A.map(id => DB.charById[id]) },
+      teamB: { name: $("teamBName").value || "スクワッドB", members: PICK_B.map(id => DB.charById[id]) },
+      arenaChoice: aVal === "RANDOM" ? "下記から1つランダム選出" : aVal,
+      memo: $("matchMemo").value || ""
+    };
+
+    const card = [
+      "# 試合リクエスト（DB v" + DB.version.version + "）",
+      "以下のデータだけを使い、JSONコードブロック1つで試合結果を出力すること。",
+      "## 対戦カード\n" + JSON.stringify(cardObj),
+      "## 対象エリア\n" + targetArenas.map(a => JSON.stringify(a)).join("\n"),
+      "## 適用タグ\n" + usedTags.map(t => JSON.stringify(t)).join("\n"),
+      "## 使用オルタギア\n" + usedGears.map(g => JSON.stringify(g)).join("\n"),
+      "## 適用スキル\n" + usedSkills.map(s => JSON.stringify(s)).join("\n")
+    ].join("\n\n");
+
+    return { sys, card, full: sys + "\n\n---\n\n" + card };
+  }
+
+  async function copyOut(text, label) {
+    $("promptPreview").value = text;
+    try {
+      await navigator.clipboard.writeText(text);
+      $("copyStatus").textContent = `✓ ${label} をコピーしました（${text.length.toLocaleString()}文字）`;
+    } catch {
+      $("promptPreview").select();
+      $("copyStatus").textContent = `下の欄からコピーしてください（${text.length.toLocaleString()}文字）`;
+    }
+  }
+
+  $("copySysPromptBtn").onclick = () => copyOut(buildPromptParts().sys, "共通部");
+  $("copyCardPromptBtn").onclick = () => {
+    if (PICK_A.length !== 3 || PICK_B.length !== 3) { $("copyStatus").textContent = "※ Squad A・Bそれぞれ3人選んでください"; return; }
+    copyOut(buildPromptParts().card, "差分部");
+  };
+  $("copyFullPromptBtn").onclick = () => {
+    if (PICK_A.length !== 3 || PICK_B.length !== 3) { $("copyStatus").textContent = "※ Squad A・Bそれぞれ3人選んでください"; return; }
+    copyOut(buildPromptParts().full, "フルプロンプト");
+  };
+
+  // Database View
+  document.querySelectorAll(".sub-tab").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ACTIVE_DB_TAB = btn.dataset.db;
+      renderDb();
+    };
+  });
+
+  function renderDb() {
+    const f = $("dbFilters");
+    const box = $("dbContainer");
+    if (ACTIVE_DB_TAB === "skills") {
+      const timings = ["ALL", "PASSIVE", "PRE_TURN", "FREE", "MOVE", "ACTION", "ATTACK_MOD", "ON_HIT", "REACTION", "ON_FATAL"];
+      f.innerHTML = timings.map(t => `<button class="sub-tab ${SKILL_FILTER === t ? "active" : ""}" data-t="${t}">${esc(TIMING_JP[t])}</button>`).join("");
+      f.querySelectorAll("button").forEach(b => b.onclick = () => { SKILL_FILTER = b.dataset.t; renderDb(); });
+      const list = SKILL_FILTER === "ALL" ? DB.skills : DB.skills.filter(s => s.timing === SKILL_FILTER || s.altTiming === SKILL_FILTER);
+      box.innerHTML = list.map(s => {
+        const tJp = TIMING_JP[s.timing] || s.timing;
+        const altJp = s.altTiming ? ` / ${TIMING_JP[s.altTiming] || s.altTiming}` : "";
+        return `<div class="db-card">
+          <div class="db-card-head"><span class="db-name">${esc(s.name)}</span><span class="badge t-${esc(s.timing)}">${esc(tJp + altJp)}</span></div>
+          <div class="db-meta">${esc(ORIGIN_JP[s.origin] || s.origin)} ／ ${esc(fmtPfLabel(s))} ／ ${s.stackable ? "重複可" : "排他"}</div>
+          <div class="db-meta">条件：${esc(s.require)}</div>
+          <div>${esc(s.summary)}</div>
+        </div>`;
+      }).join("");
+    } else if (ACTIVE_DB_TAB === "gears") {
+      f.innerHTML = "";
+      box.innerHTML = DB.gears.map(g => `<div class="db-card">
+        <div class="db-card-head"><span class="db-name">${esc(g.name)}</span><span class="badge">${g.category === "melee" ? "白兵" : "射撃"}</span></div>
+        <div class="stat-mini">
+          <span class="stat-pill">威力 ${g.dmg}</span><span class="stat-pill">射程 ${g.range}</span>
+          <span class="stat-pill">弾速 ${g.speed}</span><span class="stat-pill">ガード ${g.guard}</span>
+          <span class="stat-pill">消費PF ${g.pfCost}</span>${g.movePen ? `<span class="stat-pill">移動ペナ ${g.movePen}</span>` : ""}
+        </div>
+        <div class="db-meta">スキル：${(g.skills || []).map(skillChip).join("、")}</div>
+        <div>${esc(g.desc)}</div>
+      </div>`).join("");
+    } else if (ACTIVE_DB_TAB === "characters") {
+      f.innerHTML = "";
+      box.innerHTML = DB.characters.map(c => `<div class="db-card">
+        <div class="db-card-head"><span class="db-name">${esc(c.name)}</span><span class="badge">${esc((c.tags || []).join(" / "))}</span></div>
+        <div class="stat-table">
+          <div class="stat-cell"><span class="stat-cell-lbl">プロテクション</span><span class="stat-cell-val">${c.pf.pr}</span></div>
+          <div class="stat-cell"><span class="stat-cell-lbl">活性PF</span><span class="stat-cell-val">${c.pf.pf}</span></div>
+          <div class="stat-cell"><span class="stat-cell-lbl">フィーラー</span><span class="stat-cell-val">${c.pf.feeler}</span></div>
+        </div>
+        <div class="stat-mini">
+          <span class="stat-pill">格闘 ${c.stats.melee}</span>
+          <span class="stat-pill">射撃 ${c.stats.ranged}</span>
+          <span class="stat-pill">機動 ${c.stats.mobility}</span>
+          <span class="stat-pill">感覚 ${c.stats.sense}</span>
+          <span class="stat-pill">戦術 ${c.stats.tactics}</span>
+        </div>
+        <div class="db-meta">装備：${(c.gears || []).map(gearChip).join("、")}</div>
+        <div class="db-meta">スキル：${(c.skills || []).map(skillChip).join("、")}</div>
+      </div>`).join("");
+    } else if (ACTIVE_DB_TAB === "arenas") {
+      f.innerHTML = "";
+      box.innerHTML = DB.arenas.map(a => `<div class="db-card">
+        <div class="db-card-head"><span class="db-name">${esc(a.name)}</span><span class="badge">${a.gimmick ? "ギミック有" : "通常"}</span></div>
+        <div class="stat-mini">${(a.tags || []).map(t => `<span class="stat-pill">${esc(DB.tagById[t]?.name || t)}</span>`).join("")}</div>
+        ${a.gimmick ? `<div class="db-meta">ギミック：${esc(a.gimmick.name)}（${a.gimmick.cycle === "even" ? "偶数ターン" : "毎ターン"}） ／ 回避条件：${a.gimmick.pass.map(p => `${({ sense: "感覚", mobility: "機動", tactics: "戦術", feeler: "フィーラー" }[p.stat] || p.stat)}${p.min}以上`).join(" または ")}</div>` : ""}
+        <div>${esc(a.desc)}</div>
+      </div>`).join("");
+    } else {
+      f.innerHTML = "";
+      box.innerHTML = DB.states.map(s => `<div class="db-card">
+        <div class="db-card-head"><span class="db-name">${esc(s.name)}</span></div>
+        <div>${esc(s.desc)}</div>
+      </div>`).join("");
+    }
+  }
+
+  // Replay Helpers
+  const coordXY = c => {
+    const m = String(c).trim().match(/^([A-H])([1-8])$/);
+    return m ? ["ABCDEFGH".indexOf(m[1]) * 100 + 50, (Number(m[2]) - 1) * 100 + 50] : null;
+  };
+  const cellCls = t => ({ "..": "t-plain", "##": "t-wall", "^^": "t-high", "~~": "t-gimmick", "XX": "t-out", "@@": "t-smoke", "!!": "t-trap" }[t] || "t-plain");
+
+  function applyOverlays(grid, overlays) {
+    Object.entries(overlays || {}).forEach(([k, v]) => {
+      if (/^[A-H][1-8]$/.test(k) && typeof v === "string") {
+        const cm = k.match(/^([A-H])([1-8])$/);
+        grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = v;
+      } else if (Array.isArray(v)) {
+        v.forEach(c => {
+          const cm = String(c).match(/^([A-H])([1-8])$/);
+          if (cm) grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = k;
+        });
+      } else if (typeof v === "string" && /^[A-H][1-8]$/.test(v)) {
+        const cm = v.match(/^([A-H])([1-8])$/);
+        grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = k;
+      }
+    });
+  }
+
+  function renderMoveSvg(moves) {
+    if (!moves || !moves.length) return "";
+    const lines = moves.map(mv => {
+      const pts = (mv.path || []).map(coordXY).filter(Boolean);
+      if (pts.length < 2) return "";
+      const last = pts[pts.length - 1];
+      const prev = pts[pts.length - 2];
+      const dx = last[0] - prev[0];
+      const dy = last[1] - prev[1];
+      const len = Math.hypot(dx, dy);
+      if (len > 40) {
+        pts[pts.length - 1] = [Math.round(last[0] - (dx / len) * 28), Math.round(last[1] - (dy / len) * 28)];
+      }
+      const isA = String(mv.id).startsWith("A");
+      const color = isA ? "#334155" : "#c05621";
+      const marker = isA ? "arrow-a" : "arrow-b";
+      return `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="5.5" stroke-opacity="0.85" stroke-dasharray="12 6" marker-end="url(#${marker})" />`;
+    }).join("");
+    return `<svg class="path-svg" viewBox="0 0 800 800" preserveAspectRatio="none">
+      <defs>
+        <marker id="arrow-a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker>
+        <marker id="arrow-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c05621"/></marker>
+      </defs>
+      ${lines}
+    </svg>`;
+  }
+
+  function renderQuoteBlock(arr, uByName) {
+    if (!Array.isArray(arr) || !arr.length) return "";
+    return `<div class="quote-block">${arr.map(q => {
+      const raw = String(q || "").trim();
+      const m = raw.match(/^([^「『]+?)\s*(「[\s\S]*」|『[\s\S]*』)$/);
+      if (m) {
+        const sp = m[1].trim();
+        const body = m[2].trim();
+        const u = uByName[sp];
+        const sideCls = u ? (u.side === "A" ? "side-a" : "side-b") : "";
+        return `<div class="quote-bubble-row">
+          <div class="quote-speaker-badge ${sideCls}">${esc(sp)}</div>
+          <div class="quote-bubble ${sideCls}">${esc(body)}</div>
+        </div>`;
+      }
+      return `<div class="quote-bubble-row"><div class="quote-bubble">${esc(raw)}</div></div>`;
+    }).join("")}</div>`;
+  }
+
+  function parseEventHtml(ev) {
+    const rawTy = ev.under ? "under" : (ev.type || "act");
+    if (rawTy === "down") return `<div class="sys-voice">${esc(ev.text || "")}</div>`;
+    const lines = String(ev.text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const head = lines[0] || "";
+    const body = lines.slice(1);
+    const lblMap = { move: "MOVE", hit: "HIT", miss: "MISS", state: "STATE", act: "ACT", action: "ACT", prep: "PREP", scan: "SCAN", env: "ENV", ambush: "AMBUSH", guard: "GUARD", intercept: "INTERCEPT", counter: "COUNTER", crack: "CRACK", under: "UNDER" };
+    const badgeLbl = lblMap[rawTy] || rawTy.toUpperCase();
+
+    const details = body.map((line, i) => {
+      const isLast = i === body.length - 1;
+      if (!isLast && /【[^】]+】/.test(line)) {
+        const pm = line.match(/^([\s\S]*?)\s*[｜|]\s*([\s\S]+)$/);
+        const core = (pm ? pm[1] : line).trim();
+        const apply = pm ? pm[2].trim() : "";
+        const coreHtml = fmtText(core).replace(/【([^】]+)】/g, (_, v) => `<span class="judge-val">${esc(v)}</span>`);
+        const applyHtml = apply ? `<span class="judge-apply"><span class="apply-lbl">適用</span>${apply.split(/[・,、]/).map(x => x.trim()).filter(Boolean).map(p => `<span class="apply-chip">${fmtText(p)}</span>`).join("")}</span>` : "";
+        return `<div class="ev-line-judge"><span class="judge-core">${coreHtml}</span>${applyHtml}</div>`;
+      }
+      if (isLast && !/^【/.test(line)) {
+        return `<div class="ev-line-res">${fmtText(line.replace(/^結果[\s：:]+/, ""))}</div>`;
+      }
+      return `<div>${fmtText(line)}</div>`;
+    }).join("");
+
+    return `<div class="ev-row type-${esc(rawTy)}">
+      <div class="ev-head">
+        <span class="ev-badge ${esc(rawTy)}">${esc(badgeLbl)}</span>
+        <span class="ev-title">${fmtText(head)}</span>
+        ${ev.pf ? `<span class="pf-chip">${esc(ev.pf)}</span>` : ""}
+      </div>
+      ${details ? `<div class="ev-details">${details}</div>` : ""}
+    </div>`;
+  }
+
+  function renderRoster(team, side) {
+    return `<div class="roster-col ${side}">
+      <div class="roster-title">${esc(team.name)} 編成一覧</div>
+      ${(team.roster || []).map(u => `<div class="roster-card">
+        <div class="roster-head"><span>[${esc(u.id)}] ${esc(u.name)}</span><span>PR:${u.pr} / PF:${u.pf} / フィーラー:${u.feeler ?? "-"}</span></div>
+        <div class="roster-meta">能力：${esc(u.stats || "")}<br>装備：${esc(u.gear || "")}<br>個人スキル：${fmtText(u.skills || u.personal || "")}</div>
+      </div>`).join("")}
+    </div>`;
+  }
+
+  function renderReplay() {
+    const root = $("replayContainer");
+    const m = CURRENT_MATCH;
+    if (!m) {
+      root.innerHTML = `<div class="empty">試合データがありません。アーカイブを選ぶか、「JSON貼付」から試合JSONを読み込んでください。</div>`;
+      return;
+    }
+
+    const uMap = {};
+    const uByName = {};
+    const register = (team, side) => (team?.roster || []).forEach(u => {
+      const obj = { ...u, side };
+      uMap[u.id] = obj;
+      if (u.name) uByName[u.name] = obj;
+      if (u.callName) uByName[u.callName] = obj;
+      if (u.firstName) uByName[u.firstName] = obj;
+    });
+    register(m.teamA, "A");
+    register(m.teamB, "B");
+
+    const livePr = {};
+    const liveDown = {};
+    const prevEnd = {};
+    let prevStats = {};
+    Object.values(uMap).forEach(u => { livePr[u.id] = u.pr; liveDown[u.id] = false; });
+
+    const destroyed = new Set();
+    let lastOverlays = {};
+    const baseMap = m.arena?.baseMap || [];
+
+    const arenaTags = (m.arena?.tags || []).map(t => `<span class="arena-tag-chip">${esc(DB.tagById[t]?.name || t)}</span>`).join("");
+
+    let html = `<div class="header-card">
+      <div class="title-sub">ALTERED ARENA 戦術リプレイ</div>
+      <div class="match-title"><span class="badge-a">${esc(m.teamA.name)}</span><span>VS</span><span class="badge-b">${esc(m.teamB.name)}</span></div>
+      <div class="brief-arena">
+        <div class="arena-sel-head">戦闘エリア：${esc(m.arena?.name || "")}（DB v${esc(m.dbVersion || DB.version?.version || "?")}）</div>
+        ${arenaTags ? `<div class="arena-tags">${arenaTags}</div>` : ""}
+        <div class="brief-sub">${esc(m.arena?.effects || "")}</div>
+      </div>
+      <div class="roster-grid">
+        ${renderRoster(m.teamA, "a")}
+        ${renderRoster(m.teamB, "b")}
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="turn-btn ${ACTIVE_TURN === "all" ? "active" : ""}" data-t="all">全ターン表示</button>
+      ${(m.turns || []).map(t => `<button class="turn-btn ${ACTIVE_TURN === String(t.turn) ? "active" : ""}" data-t="${t.turn}">第${t.turn}ターン</button>`).join("")}
+      <button class="turn-btn ${ACTIVE_TURN === "res" ? "active" : ""}" data-t="res">試合結果</button>
+    </div>`;
+
+    (m.turns || []).forEach(t => {
+      const byId = {};
+      (t.stats || []).forEach(s => byId[s.id] = s);
+      const moveStart = {};
+      (t.moves || []).forEach(mv => { if (mv.path?.length >= 2 && !moveStart[mv.id]) moveStart[mv.id] = mv.path[0]; });
+
+      // ターン開始時のスナップショットを構築（イベントPR差分で追跡した開始時PRを優先）
+      const startStats = ["A-1", "A-2", "A-3", "B-1", "B-2", "B-3"].map(id => {
+        const base = uMap[id];
+        if (!base) return null;
+        const prev = prevStats[id];
+        const cur = byId[id];
+        const down = Boolean(liveDown[id]);
+        const rawSt = cur?.states !== undefined ? cur.states : (cur?.state !== undefined ? cur.state : (prev?.state ?? "平常"));
+        const stateStr = Array.isArray(rawSt) ? (rawSt.length ? rawSt.join(", ") : "平常") : (rawSt || "平常");
+        const startPos = down ? "脱落" : (moveStart[id] || prevEnd[id] || cur?.pos || prev?.pos || "-");
+        return {
+          id,
+          name: base.name,
+          side: base.side,
+          pos: startPos,
+          pr: down ? 0 : livePr[id],
+          maxPr: base.pr,
+          pf: cur?.pf ?? prev?.pf ?? base.pf,
+          maxPf: base.pf,
+          equipped: cur?.equipped ?? prev?.equipped ?? "",
+          stored: cur?.stored ?? prev?.stored ?? [],
+          state: down ? "脱落" : stateStr,
+          down
+        };
+      }).filter(Boolean);
+
+      prevStats = Object.fromEntries(startStats.map(s => [s.id, s]));
+
+      // ログ描画＆ターン内PR変動の適用
+      const logsHtml = (t.logs || []).map(l => {
+        const actorUnit = uMap[l.actor];
+        const side = actorUnit?.side === "A" ? "a" : "b";
+        const pre = Array.isArray(l.quotes) ? [] : (l.quotes?.pre || []);
+        const post = Array.isArray(l.quotes) ? l.quotes : (l.quotes?.post || []);
+
+        const prChanges = [];
+        (l.events || []).forEach(ev => {
+          if (!ev?.pr) return;
+          const items = Array.isArray(ev.pr[0]) ? ev.pr : [ev.pr];
+          items.forEach(it => {
+            if (!Array.isArray(it) || it.length < 2) return;
+            const tid = String(it[0]);
+            const tu = uMap[tid];
+            if (!tu) return;
+            const before = livePr[tid];
+            const after = it.length === 2 ? Math.max(0, Math.min(tu.pr, before + Number(it[1]))) : Math.max(0, Number(it[2]));
+            livePr[tid] = after;
+            if (after <= 0) liveDown[tid] = true;
+            prChanges.push({ name: tu.name, before, after, max: tu.pr });
+          });
+        });
+
+        const prPanelHtml = prChanges.length ? `<div class="pr-panel">
+          <div class="pr-panel-title">プロテクション変動</div>
+          ${prChanges.map(pc => {
+            const diff = pc.before - pc.after;
+            const remPct = Math.max(0, pc.after / pc.max * 100);
+            const lostPct = Math.max(0, diff / pc.max * 100);
+            return `<div>
+              <div class="pr-change-head"><span>${esc(pc.name)}</span><span class="pr-change-val">PR ${pc.before} → ${pc.after} (${diff >= 0 ? "-" + diff : "+" + Math.abs(diff)})</span></div>
+              <div class="pr-gauge-track"><div class="pr-gauge-rem" style="width:${remPct}%"></div><div class="pr-gauge-lost" style="width:${lostPct}%"></div></div>
+            </div>`;
+          }).join("")}
+        </div>` : "";
+
+        return `<div class="log-item log-${side}">
+          <div class="log-actor">[${esc(l.actor)}] ${esc(actorUnit?.name || "")}</div>
+          ${l.plan ? `<div class="log-plan-box"><span class="log-meta-lbl">方針：</span>${fmtText(l.plan)}</div>` : ""}
+          ${l.prep ? `<div class="log-meta-line"><span class="log-meta-lbl">準備：</span>${fmtText(l.prep)}</div>` : ""}
+          ${renderQuoteBlock(pre, uByName)}
+          <div class="ev-list">${(l.events || []).map(parseEventHtml).join("")}</div>
+          ${prPanelHtml}
+          ${renderQuoteBlock(post, uByName)}
+          ${l.voice ? `<div class="sys-voice">${esc(l.voice)}</div>` : ""}
+        </div>`;
+      }).join("");
+
+      (t.moves || []).forEach(mv => { if (mv.path?.length) prevEnd[mv.id] = mv.path[mv.path.length - 1]; });
+      (t.destroyed || []).forEach(c => destroyed.add(c));
+      if (t.overlays !== undefined && t.overlays !== null) lastOverlays = t.overlays;
+
+      if (ACTIVE_TURN === "all" || ACTIVE_TURN === String(t.turn)) {
+        const grid = Array.from({ length: 8 }, (_, r) => {
+          const line = String(baseMap[r] || "").replace(/^\d+\s*:\s*/, "");
+          const cols = line.split(",").map(x => x.trim());
+          while (cols.length < 8) cols.push("..");
+          return cols.slice(0, 8);
+        });
+        destroyed.forEach(c => {
+          const cm = String(c).match(/^([A-H])([1-8])$/);
+          if (cm) grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = "..";
+        });
+        applyOverlays(grid, lastOverlays);
+        const unitAt = {};
+        startStats.forEach(s => { if (!s.down) unitAt[s.pos] = s.id; });
+
+        const boardHtml = grid.map((row, r) => row.map((tok, c) => {
+          const coord = "ABCDEFGH"[c] + (r + 1);
+          const uid = unitAt[coord];
+          return `<div class="cell ${cellCls(tok)}">${uid ? `<div class="${uid.startsWith("A") ? "unit-a" : "unit-b"}">${uid}</div>` : esc(tok)}</div>`;
+        }).join("")).join("");
+
+        const ordHtml = (t.order || []).map(o => {
+          const id = typeof o === "string" ? o : o.id;
+          const u = uMap[id];
+          const label = u?.callName || id;
+          return `<span class="order-chip ${id.startsWith("A") ? "a" : "b"}">${esc(label)}${typeof o === "object" && o.tactics ? `<span class="order-tac">(戦術${o.tactics})</span>` : ""}</span>`;
+        }).join(`<span class="order-sep">▶</span>`);
+
+        const ep = t.endPhase || {};
+        const failedList = ep.gimmickFailed || [];
+        const failedIds = new Set((failedList.join(" ").match(/[AB]-[1-3]/g) || []));
+
+        html += `<div class="turn-card">
+          <div class="turn-head"><span class="turn-num">第${t.turn}ターン</span><span class="env-tag">${esc(m.arena?.name || "")} / ${esc(t.env || "")}</span></div>
+          <div class="order-box"><span class="order-lbl">行動順</span>${ordHtml}</div>
+          <div class="turn-body">
+            <div>
+              <div class="map-wrap">
+                <div class="map-caption"><span>ターン開始時配置</span><span>矢印：移動経路</span></div>
+                <div class="map-grid-outer">
+                  <div></div><div class="col-headers">${[..."ABCDEFGH"].map(c => `<div class="coord-lbl">${c}</div>`).join("")}</div>
+                  <div class="row-headers">${[1,2,3,4,5,6,7,8].map(n => `<div class="coord-lbl">${n}</div>`).join("")}</div>
+                  <div class="board-wrap"><div class="board-cells">${boardHtml}</div>${renderMoveSvg(t.moves)}</div>
+                </div>
+                <div class="legend"><span>..平地</span><span>##遮蔽</span><span>^^高台</span><span>~~ギミック</span><span>XX場外</span><span>@@煙幕</span><span>!!罠</span></div>
+              </div>
+              <div class="status-list">${startStats.map(s => `<div class="unit-stat side-${s.side.toLowerCase()} ${s.down ? "down" : ""}">
+                <div class="stat-top">
+                  <span class="stat-name">[${s.id}] ${esc(s.name)}${s.down ? "" : ` (${esc(s.pos)})`}</span>
+                  ${s.down ? `<span class="stat-state down-badge">脱落</span>` : (s.state && s.state !== "平常" ? `<span class="stat-state" data-state="${esc(s.state.split(",")[0].trim())}">${esc(s.state)}</span>` : "")}
+                </div>
+                ${!s.down && s.equipped ? `<div class="stat-gear-row"><div>装着：${esc(s.equipped)}</div>${s.stored?.length ? `<div class="gear-stored">格納：${esc(s.stored.join(", "))}</div>` : ""}</div>` : ""}
+                <div class="bars">
+                  <div>PR ${s.pr}/${s.maxPr}<div class="bar-bg"><div class="bar-pr" style="width:${Math.max(0, s.pr / s.maxPr * 100)}%"></div></div></div>
+                  <div>PF ${s.pf}/${s.maxPf}<div class="bar-bg"><div class="bar-pf" style="width:${Math.max(0, s.pf / s.maxPf * 100)}%"></div></div></div>
+                </div>
+              </div>`).join("")}</div>
+            </div>
+            <div class="log-section">
+              ${t.turn === 1 ? `<div class="sys-voice">FIELD GENERATION COMPLETE. STANDBY. / FIGHTERS DEPLOYED. COMBAT START!</div>` : ""}
+              ${logsHtml}
+              <div class="end-phase-box">
+                <div class="end-phase-title">ターン終了処理（活性PF自然回復）</div>
+                ${ep.gimmick ? `<div>環境ギミック：${fmtText(ep.gimmick)}</div>` : ""}
+                ${failedList.length ? `<div class="gimmick-alert-box"><div class="gimmick-alert-head">環境ギミック判定失敗（PF自然回復半減）</div>${failedList.map(x => `<div>${fmtText(x)}</div>`).join("")}</div>` : ""}
+                ${(ep.pfRecovery || []).length ? `<div class="pf-rec-list">${ep.pfRecovery.map(r => `<span class="pf-chip ${failedIds.has(r.id) ? "pf-warn" : ""}">${esc(r.id)} ${esc(uMap[r.id]?.callName || "")}: +${r.gain}（回復後 ${r.after}/${uMap[r.id]?.pf ?? 100}）</span>`).join("")}</div>` : ""}
+              </div>
+              ${t.commentary ? `<div class="commentary-wrap"><div class="commentary-speaker">第${t.turn}ターン<br>実況</div><div class="novel-box">${fmtText(t.commentary)}</div></div>` : ""}
+            </div>
+          </div>
+        </div>`;
+      }
+    });
+
+    if ((ACTIVE_TURN === "all" || ACTIVE_TURN === "res") && m.result) {
+      const r = m.result;
+      html += `<div class="result-card">
+        <div class="sys-voice">${esc(r.voice || "")}</div>
+        <div class="match-title">勝利スクワッド：${esc(r.winner)}（${esc(r.endTurn || "")}）</div>
+        <div class="roster-grid">
+          <div class="roster-col a"><div class="roster-title">生存ユニット</div><div class="res-list">${(r.survivors || []).map(x => `<div class="res-item">${fmtText(x)}</div>`).join("")}</div></div>
+          <div class="roster-col b"><div class="roster-title">脱落記録</div><div class="res-list">${(r.fallen || []).map(x => `<div class="res-item">${fmtText(x)}</div>`).join("")}</div></div>
+        </div>
+        ${(r.comments || []).length ? `<div class="comment-grid">${r.comments.map(c => `<div class="comment-card ${c.side === "A" ? "a" : "b"}"><div class="comment-name">[${esc(c.id)}] ${esc(c.name)}</div><div>「${esc(c.text)}」</div></div>`).join("")}</div>` : ""}
+        ${r.summary ? `<div class="commentary-wrap" style="margin-top:14px"><div class="commentary-speaker">試合総評<br>MVP</div><div class="novel-box">${fmtText(r.summary)}</div></div>` : ""}
+      </div>`;
+    }
+
+    root.innerHTML = html;
+    root.querySelectorAll(".turn-btn").forEach(b => b.onclick = () => { ACTIVE_TURN = b.dataset.t; renderReplay(); });
+  }
+
+  init();
+})();
+
+
+===== FILE: viewer/style.css =====
+:root {
+  --bg: #e6ebf2;
+  --panel: #ffffff;
+  --panel2: #f4f7fb;
+  --border: #cbd5e1;
+  --border-soft: #e2e8f0;
+  --text: #1e293b;
+  --muted: #526277;
+
+  --main: #2b5b84;
+  --main-bright: #1e466b;
+  --main-soft: #eef4fa;
+
+  --accent: #c05621;
+  --accent-bright: #9c4221;
+  --accent-soft: #fff4ed;
+
+  --teamA: #334155;
+  --teamA-bg: #f1f5f9;
+  --teamB: #b85324;
+  --teamB-bg: #fff3eb;
+
+  --sys: #9c4221;
+  --sys-bg: #fff7ed;
+  --sys-border: #fdba74;
+  --under: #6b5b95;
+  --under-ink: #433878;
+  --under-bg: #ebe6f7;
+  --under-soft: #f6f4fb;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Noto Sans JP", "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden { display: none !important; }
+
+.topbar {
+  background: var(--panel);
+  border-bottom: 2px solid var(--main);
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.brand-tag {
+  font-family: "Chakra Petch", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--main);
+  font-weight: 700;
+}
+
+.brand-title {
+  font-family: "Chakra Petch", "Noto Sans JP", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ver-badge {
+  background: var(--main);
+  color: #fff;
+  font-size: 12px;
+  padding: 1px 8px;
+  font-weight: 700;
+}
+
+.hazard-stripe { display: none; }
+
+.main-tabs { display: flex; gap: 6px; }
+.main-tab {
+  font-family: "Chakra Petch", "Noto Sans JP", sans-serif;
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.main-tab:hover { border-color: var(--main); color: var(--main-bright); }
+.main-tab.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.shell { max-width: 1280px; margin: 0 auto; padding: 16px; }
+.view { display: none; }
+.view.active { display: block; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--main);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  font-family: "Chakra Petch", "Noto Sans JP", sans-serif;
+  font-weight: 700;
+  font-size: 15.5px;
+  letter-spacing: 0.06em;
+  color: var(--main-bright);
+}
+
+.row-gap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flex1 { flex: 1; min-width: 220px; }
+
+.btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--main); color: var(--main-bright); background: var(--panel2); }
+.btn-acid { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+.btn-acid:hover { background: var(--accent-bright); border-color: var(--accent-bright); color: #fff; }
+
+.ctrl {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 7px 11px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 170px;
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0;
+  resize: vertical;
+}
+.textarea.tall { min-height: 240px; }
+
+.muted-note { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.err-text { color: var(--accent-bright); font-size: 14px; margin-top: 6px; font-weight: 600; }
+.alert-box { background: var(--accent-soft); border: 1px solid var(--accent); padding: 12px 14px; margin-bottom: 14px; font-size: 14px; color: var(--accent-bright); }
+.copy-status { font-size: 14px; color: var(--main-bright); margin-top: 8px; min-height: 20px; font-weight: 600; }
+
+/* Prompt Builder */
+.builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media (max-width: 820px) { .builder-grid { grid-template-columns: 1fr; } }
+
+.team-box { border: 1px solid var(--border); background: var(--panel2); padding: 12px; }
+.team-a-box { border-top: 3px solid var(--teamA); }
+.team-b-box { border-top: 3px solid var(--teamB); }
+.team-box-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  font-weight: 700; margin-bottom: 10px;
+}
+.team-a-box .team-box-head span { color: var(--teamA); }
+.team-b-box .team-box-head span { color: var(--teamB); }
+
+.char-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.char-chip {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 10px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+}
+.char-chip .c-name { font-weight: 700; font-size: 14.5px; }
+.char-chip .c-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.char-chip.sel-a { border-color: var(--teamA); background: var(--teamA-bg); box-shadow: inset 3px 0 0 var(--teamA); }
+.char-chip.sel-b { border-color: var(--teamB); background: var(--teamB-bg); box-shadow: inset 3px 0 0 var(--teamB); }
+.char-chip.disabled { opacity: 0.4; cursor: not-allowed; }
+
+.arena-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.field-label { font-size: 13px; color: var(--main-bright); font-weight: 700; }
+.copy-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Database */
+.sub-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.sub-tab {
+  font-size: 13px; font-weight: 700;
+  background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+  padding: 6px 12px; cursor: pointer;
+}
+.sub-tab.active { background: var(--main); color: #fff; border-color: var(--main); }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 10px; }
+.db-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  padding: 13px 15px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.db-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.db-name { font-weight: 700; font-size: 15.5px; color: var(--text); }
+.badge {
+  font-size: 11.5px; font-weight: 700;
+  padding: 2px 8px; border: 1px solid var(--border); background: var(--main-soft); color: var(--main-bright);
+  white-space: nowrap;
+}
+.badge.t-REACTION { color: #0f766e; background: #ecfdf5; border-color: #6ee7b7; }
+.badge.t-ATTACK_MOD, .badge.t-ON_HIT { color: var(--accent-bright); background: var(--accent-soft); border-color: #fdba74; }
+.badge.t-FREE, .badge.t-MOVE { color: #92400e; background: #fef3c7; border-color: #fcd34d; }
+.badge.t-ON_FATAL { color: #991b1b; background: #fee2e2; border-color: #fca5a5; }
+.db-meta { color: var(--muted); font-size: 13px; margin-bottom: 4px; line-height: 1.5; }
+.stat-mini { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+.stat-pill { background: var(--panel); border: 1px solid var(--border); padding: 2px 8px; font-size: 12.5px; font-weight: 600; color: var(--text); }
+.stat-table { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 7px 0; }
+.stat-cell { background: var(--panel); border: 1px solid var(--border); padding: 5px 8px; font-size: 12.5px; text-align: center; }
+.stat-cell-lbl { display: block; font-size: 11px; color: var(--muted); }
+.stat-cell-val { font-weight: 700; font-size: 14.5px; color: var(--text); }
+
+/* Replay Header & Roster */
+.header-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+}
+.title-sub { font-size: 11.5px; color: var(--main); letter-spacing: 0.12em; font-weight: 700; }
+.match-title {
+  font-size: 21px;
+  margin: 4px 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+}
+.badge-a { color: var(--teamA); border: 1px solid var(--teamA); background: var(--teamA-bg); padding: 2px 12px; font-size: 16px; font-weight: 700; }
+.badge-b { color: var(--teamB); border: 1px solid var(--teamB); background: var(--teamB-bg); padding: 2px 12px; font-size: 16px; font-weight: 700; }
+
+.brief-arena {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--main);
+  padding: 11px 14px;
+  margin-bottom: 14px;
+}
+.arena-sel-head { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.arena-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.arena-tag-chip { font-size: 12px; padding: 1px 8px; background: var(--main-soft); border: 1px solid rgba(43,91,132,0.35); color: var(--main-bright); font-weight: 600; }
+.brief-sub { color: var(--muted); font-size: 13px; }
+
+.roster-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 860px) { .roster-grid { grid-template-columns: 1fr; } }
+.roster-col { background: var(--panel2); border: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.roster-col.a { border-top: 3px solid var(--teamA); }
+.roster-col.b { border-top: 3px solid var(--teamB); }
+.roster-title { font-size: 14px; font-weight: 700; }
+.roster-card { background: var(--panel); border: 1px solid var(--border); padding: 9px 11px; font-size: 13.5px; }
+.roster-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-weight: 700; margin-bottom: 3px; }
+.roster-meta { color: var(--muted); font-size: 12.8px; line-height: 1.55; }
+
+/* Turn Nav */
+.nav-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+  position: sticky; top: 6px; z-index: 20;
+  background: var(--panel); padding: 8px; border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+}
+.turn-btn {
+  background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+  padding: 6px 13px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.turn-btn:hover { border-color: var(--main); color: var(--main-bright); }
+.turn-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+
+/* Turn Card */
+.turn-card {
+  background: var(--panel); border: 1px solid var(--border);
+  padding: 18px; margin-bottom: 18px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+}
+.turn-head {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px;
+}
+.turn-num { font-size: 19px; font-weight: 700; }
+.env-tag { font-size: 13px; background: var(--panel2); border: 1px solid var(--main); padding: 3px 12px; color: var(--main-bright); font-weight: 600; }
+
+.order-box {
+  background: var(--panel2); border: 1px solid var(--border); border-left: 3px solid var(--main);
+  padding: 8px 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px;
+}
+.order-lbl { font-weight: 700; color: var(--main-bright); margin-right: 4px; }
+.order-chip { background: var(--panel); border: 1px solid var(--border); padding: 2px 9px; font-weight: 600; }
+.order-chip.a { border-left: 3px solid var(--teamA); color: var(--teamA); }
+.order-chip.b { border-left: 3px solid var(--teamB); color: var(--teamB); }
+.order-tac { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 3px; }
+.order-sep { color: var(--muted); font-size: 11px; }
+
+.turn-body { display: grid; grid-template-columns: 365px 1fr; gap: 20px; }
+@media (max-width: 920px) { .turn-body { grid-template-columns: 1fr; } }
+
+/* Map */
+.map-wrap { background: var(--panel2); border: 1px solid var(--border); padding: 11px; }
+.map-caption { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.map-grid-outer { display: grid; grid-template-columns: 20px 1fr; grid-template-rows: 18px 1fr; gap: 2px; }
+.col-headers { display: grid; grid-template-columns: repeat(8, 1fr); }
+.row-headers { display: grid; grid-template-rows: repeat(8, 1fr); }
+.coord-lbl { color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-family: monospace; }
+.board-wrap { position: relative; width: 100%; aspect-ratio: 1; border: 1px solid #94a3b8; background: #fff; }
+.board-cells { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; height: 100%; }
+.path-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.cell { display: flex; align-items: center; justify-content: center; font-size: 10.5px; border: 1px solid rgba(15,23,42,0.08); }
+.t-plain { background: #f8fafc; color: rgba(100,116,139,0.4); }
+.t-wall { background: #64748b; color: #f8fafc; font-weight: 700; }
+.t-high { background: #dbeafe; color: #1e466b; font-weight: 700; }
+.t-gimmick { background: #e2e8f0; color: #334155; border-style: dashed; border-color: #94a3b8; }
+.t-out { background: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 4px, #cbd5e1 4px, #cbd5e1 8px); color: #9c4221; font-weight: 700; }
+.t-smoke { background: #cbd5e1; color: #334155; border-style: dashed; border-color: #64748b; }
+.t-trap { background: #ffedd5; color: #c05621; font-weight: 700; }
+.unit-a, .unit-b {
+  position: relative; z-index: 10; width: 84%; height: 84%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 700; color: #fff;
+  box-shadow: 0 1px 3px rgba(15,23,42,0.35);
+}
+.unit-a { background: var(--teamA); border: 1px solid #0f172a; }
+.unit-b { background: var(--teamB); border: 1px solid #7c2d12; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+
+/* Unit Status Cards */
+.status-list { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+.unit-stat { background: var(--panel); border: 1px solid var(--border); padding: 9px 11px; font-size: 13.5px; }
+.unit-stat.side-a { border-left: 3px solid var(--teamA); }
+.unit-stat.side-b { border-left: 3px solid var(--teamB); }
+.unit-stat.down { opacity: 0.6; filter: grayscale(0.8); background: #f1f5f9; }
+.stat-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.stat-name { font-weight: 700; font-size: 13.5px; }
+.stat-state { font-size: 11.5px; padding: 1px 6px; border: 1px solid rgba(43,91,132,0.45); background: var(--main-soft); color: var(--main-bright); font-weight: 600; cursor: help; }
+.stat-state.down-badge { color: var(--muted); border-color: var(--border); background: #e2e8f0; cursor: default; }
+.stat-gear-row { font-size: 12.5px; color: var(--text); margin-bottom: 5px; border-bottom: 1px solid var(--border-soft); padding-bottom: 4px; }
+.gear-stored { color: var(--muted); font-size: 12px; }
+.bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.bar-bg { background: #e2e8f0; height: 7px; overflow: hidden; margin-top: 2px; border: 1px solid var(--border); }
+.bar-pr { background: var(--teamA); height: 100%; }
+.bar-pf { background: var(--main); height: 100%; }
+
+/* Logs */
+.log-section { display: flex; flex-direction: column; gap: 12px; }
+.log-item { background: var(--panel2); border: 1px solid var(--border); border-left: 3px solid var(--border); padding: 12px 14px; }
+.log-a { border-left-color: var(--teamA); }
+.log-b { border-left-color: var(--teamB); }
+.log-actor { font-size: 15.5px; font-weight: 700; margin-bottom: 6px; }
+.log-meta-line { font-size: 13.5px; margin-bottom: 5px; }
+.log-meta-lbl { color: var(--main-bright); font-weight: 700; margin-right: 4px; }
+.log-plan-box { background: #fff; border: 1px solid var(--border-soft); border-left: 3px solid var(--main); padding: 7px 11px; margin-bottom: 7px; font-size: 14px; }
+
+/* Events */
+.ev-list { display: flex; flex-direction: column; gap: 7px; margin: 8px 0; }
+.ev-row { background: #fff; border: 1px solid var(--border); padding: 9px 12px; font-size: 14px; }
+.ev-row.type-hit, .ev-row.type-counter, .ev-row.type-crack { border-left: 3px solid var(--accent); background: #fffaf7; }
+.ev-row.type-miss { border-left: 3px solid #64748b; }
+.ev-row.type-state, .ev-row.type-guard, .ev-row.type-ambush { border-left: 3px solid var(--main); background: #f2f7fd; }
+.ev-row.type-act, .ev-row.type-action, .ev-row.type-scan, .ev-row.type-prep, .ev-row.type-intercept { border-left: 3px solid #0f766e; }
+.ev-row.type-under { border-left: 3px solid var(--under); background: var(--under-soft); }
+.ev-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.ev-badge { font-size: 11px; padding: 1px 7px; font-weight: 700; color: #fff; background: var(--main); }
+.ev-badge.move { color: #475569; background: #e2e8f0; }
+.ev-badge.hit, .ev-badge.counter, .ev-badge.crack { background: var(--accent); }
+.ev-badge.miss { background: #64748b; }
+.ev-badge.act, .ev-badge.action, .ev-badge.scan, .ev-badge.prep, .ev-badge.intercept { background: #0f766e; }
+.ev-badge.env { background: #b45309; }
+.ev-badge.under { color: var(--under-ink); background: var(--under-bg); }
+.ev-title { flex: 1; font-size: 15px; font-weight: 700; }
+.ev-row.type-move .ev-title { font-size: 14px; font-weight: 500; }
+.ev-details { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+.ev-line-judge {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
+  background: var(--panel2); border-left: 3px solid var(--main); padding: 5px 10px;
+}
+.judge-core { font-size: 13.5px; font-weight: 700; }
+.judge-val { font-family: monospace; font-weight: 700; font-size: 13.5px; color: #fff; background: var(--main-bright); padding: 0 7px; margin: 0 3px; }
+.judge-apply { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: auto; }
+.apply-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); background: #e2e8f0; padding: 0 5px; }
+.apply-chip { font-size: 12px; background: #fff; border: 1px solid var(--border); padding: 0 6px; color: var(--muted); }
+.ev-line-res { font-size: 14px; font-weight: 700; color: var(--accent-bright); background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 5px 10px; }
+.ev-row.type-act .ev-line-res, .ev-row.type-state .ev-line-res, .ev-row.type-ambush .ev-line-res, .ev-row.type-scan .ev-line-res {
+  color: var(--main-bright); background: var(--main-soft); border-left-color: var(--main);
+}
+.pf-chip { font-size: 12px; color: var(--main); background: var(--main-soft); border: 1px solid rgba(43,91,132,0.3); padding: 1px 7px; font-weight: 700; }
+.pf-chip.pf-warn { color: var(--accent-bright); background: var(--accent-soft); border-color: var(--accent); }
+
+/* PR Change Panel */
+.pr-panel {
+  background: #fff; border: 1px solid rgba(192,86,33,0.35); border-left: 3px solid var(--accent);
+  padding: 9px 11px; margin: 8px 0; display: flex; flex-direction: column; gap: 6px;
+}
+.pr-panel-title { font-size: 12px; color: var(--accent-bright); font-weight: 700; }
+.pr-change-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
+.pr-change-val { color: var(--accent-bright); font-family: monospace; font-weight: 700; }
+.pr-gauge-track { height: 8px; background: #e2e8f0; border: 1px solid var(--border); display: flex; overflow: hidden; margin-top: 2px; }
+.pr-gauge-rem { background: var(--teamA); height: 100%; }
+.pr-gauge-lost { background: repeating-linear-gradient(45deg, var(--accent), var(--accent) 3px, #ea580c 3px, #ea580c 6px); height: 100%; }
+
+/* Speech Bubbles */
+.quote-block { margin: 8px 0; display: flex; flex-direction: column; gap: 7px; }
+.quote-bubble-row { display: flex; align-items: flex-start; gap: 10px; }
+.quote-speaker-badge {
+  flex-shrink: 0; min-width: 84px; text-align: center; font-size: 12.5px; font-weight: 700;
+  padding: 5px 8px; background: #fff; border: 1px solid var(--border);
+}
+.quote-speaker-badge.side-a { background: var(--teamA-bg); border-color: var(--teamA); color: var(--teamA); }
+.quote-speaker-badge.side-b { background: var(--teamB-bg); border-color: var(--teamB); color: var(--teamB); }
+.quote-bubble {
+  position: relative; flex: 1; background: #fff; border: 1px solid var(--border);
+  padding: 9px 14px; font-size: 14.5px; line-height: 1.6;
+  box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+}
+.quote-bubble.side-a { border-left: 3px solid var(--teamA); }
+.quote-bubble.side-b { border-left: 3px solid var(--teamB); }
+.quote-bubble::before {
+  content: ""; position: absolute; left: -9px; top: 11px; width: 0; height: 0;
+  border-style: solid; border-width: 6px 8px 6px 0; border-color: transparent var(--border) transparent transparent;
+}
+.quote-bubble.side-a::before { border-right-color: var(--teamA); }
+.quote-bubble.side-b::before { border-right-color: var(--teamB); }
+.quote-bubble::after {
+  content: ""; position: absolute; left: -5px; top: 12px; width: 0; height: 0;
+  border-style: solid; border-width: 5px 6px 5px 0; border-color: transparent #fff transparent transparent;
+}
+
+/* Commentary Bubble */
+.commentary-wrap { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; }
+.commentary-speaker {
+  flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 6px 10px;
+  background: var(--main); color: #fff; border: 1px solid var(--main-bright); text-align: center;
+}
+.novel-box {
+  position: relative; flex: 1; background: #fff; border: 1px solid var(--main); border-left: 3px solid var(--main);
+  padding: 12px 16px; font-size: 15px; line-height: 1.65;
+  box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+}
+.novel-box::before {
+  content: ""; position: absolute; left: -10px; top: 12px; width: 0; height: 0;
+  border-style: solid; border-width: 7px 9px 7px 0; border-color: transparent var(--main) transparent transparent;
+}
+.novel-box::after {
+  content: ""; position: absolute; left: -6px; top: 13px; width: 0; height: 0;
+  border-style: solid; border-width: 6px 7px 6px 0; border-color: transparent #fff transparent transparent;
+}
+@media (max-width: 640px) {
+  .quote-bubble-row, .commentary-wrap { flex-direction: column; gap: 5px; }
+  .quote-bubble::before, .quote-bubble::after, .novel-box::before, .novel-box::after { display: none; }
+}
+
+.sys-voice {
+  background: var(--sys-bg); border: 1px solid var(--sys-border); color: var(--sys);
+  padding: 8px 14px; font-family: monospace; font-size: 13.5px; font-weight: 700; text-align: center; margin: 6px 0;
+}
+
+.end-phase-box { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--main); padding: 11px 14px; font-size: 13.5px; }
+.end-phase-title { color: var(--main-bright); font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+.gimmick-alert-box { margin-top: 8px; background: var(--accent-soft); border: 1px solid rgba(192,86,33,0.45); padding: 7px 10px; }
+.gimmick-alert-head { font-size: 12px; color: var(--accent-bright); font-weight: 700; }
+.pf-rec-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+
+/* Result */
+.result-card { background: var(--panel); border: 1px solid var(--main); padding: 20px; box-shadow: 0 3px 10px rgba(15,23,42,0.07); }
+.res-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.res-item { background: var(--panel); border: 1px solid var(--border); padding: 7px 10px; font-size: 13.5px; }
+.comment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-top: 14px; }
+.comment-card { background: var(--panel2); border: 1px solid var(--border); padding: 11px 13px; font-size: 14px; }
+.comment-card.a { border-left: 3px solid var(--teamA); }
+.comment-card.b { border-left: 3px solid var(--teamB); }
+.comment-name { font-size: 13px; color: var(--muted); margin-bottom: 3px; font-weight: 700; }
+
+/* Tooltips */
+.tip { color: var(--main-bright); border-bottom: 1px dotted rgba(43,91,132,0.6); cursor: help; font-weight: 600; }
+.tip-state { color: var(--accent-bright); border-bottom: 1px dotted rgba(192,86,33,0.6); cursor: help; font-weight: 600; }
+.tip-gear { color: var(--text); border-bottom: 1px dashed var(--main); cursor: help; font-weight: 600; }
+.popup {
+  position: fixed; z-index: 9999; max-width: 380px; background: #fff; border: 1px solid var(--main);
+  box-shadow: 0 10px 28px rgba(15,23,42,0.18); padding: 11px 13px; font-size: 13.5px; line-height: 1.55; color: var(--text); pointer-events: none;
+}
+.popup-title { color: var(--main-bright); font-size: 14.5px; font-weight: 700; margin-bottom: 5px; border-bottom: 1px solid var(--border); padding-bottom: 3px; }
+.empty { text-align: center; color: var(--muted); padding: 40px 16px; border: 1px dashed var(--border); background: var(--panel); }
+
+
+===== FILE: rules/core.md =====
+# Altered Arena v2.0 基本ルール
+
+## 1. 試合構造
+- 3対3の疑似戦闘。最大10ターン。全滅で即決着、10ターン終了時は生存数→残PR合計で判定。相打ち全滅は引き分け。
+- 盤面は8×8マス（A～H × 1～8）。1マス1ユニット。移動・隣接・距離計測は上下左右4方向（マンハッタン距離）。
+- 地形記号：`..`(平地・コスト1) / `##`(遮蔽・通行不可) / `^^`(高台・射程+1,高所命中+10,登頂コスト2) / `~~`(ギミック・コスト2) / `XX`(場外・落下危険) / `@@`(煙幕・視線遮断,潜伏+20,2T持続) / `!!`(設置トラップ)。
+- マップ生成および環境補正は、選出エリアの各タグに定義された `mapGen` / `mods` を参照して構成する。
+- 初期配置：6ユニットを `..` または `^^` に重複なく分散配置。敵とは距離4以上離し `##` を挟んで非視認とする。味方同士は距離2以上。
+
+## 2. 数値・単位
+- 能力5種：`格闘` / `射撃` / `機動` / `感覚` / `戦術`
+- PF特性3種：`PR`(0で脱落) / `PF`(最大PF、ターン自然回復は最大PFの15%切捨て) / `フィーラー`(各判定へそのまま加算する数値)
+- 武器数値：`dmg`(威力) / `range`(射程) / `speed`(弾速突破補正) / `guard`(ガード軽減値) / `pfCost`(基本消費PF) / `movePen`(射撃時の移動1マス毎ペナルティ)
+- 基本移動力：機動90↑=5 / 75～89=4 / 74↓=3（＋各種補正）
+- 基本知覚範囲：感覚90↑=8 / 75～89=6 / 60～74=5 / 59↓=4（＋各種補正、下限2）
+
+## 3. 行動順とターン進行
+- 行動順：各ターン開始時、生存者の `戦術 ＋ スキル・状態補正` 降順（同値は機動降順→A/B交互）。
+- スキルは `timing` で管理する：`PASSIVE`(常時) / `PRE_TURN`(ターン開始) / `FREE`(予備・主行動非消費) / `MOVE`(移動) / `ACTION`(主行動・1T1回) / `ATTACK_MOD`(攻撃時・原則1種、stackableのみ重複可) / `ON_HIT`(命中時) / `REACTION`(被弾時) / `ON_FATAL`(致命時)。
+- 1ユニットの行動フェイズ：
+  1. 索敵：知覚範囲内の敵を判定。隠密要素を伴わない攻撃者は全敵から視認済みとなる。
+  2. 準備(`FREE`)：換装・継続維持・`FREE`スキルを実行。
+  3. 実行(`MOVE` ＋ `ACTION`)：移動枠と主行動枠は任意の順で実行可。
+  4. 環境：座標変動時に罠・場外判定、遮蔽隣接待機や煙幕通過・待機で「捕捉」解除。
+- アンダー：残PFが0以下になると残PF0でアンダー状態へ移行。次ターン以降の `ACTION` で『アンダーリカバリー』（最大PFの50%回復・解除）を実行可能。
+
+## 4. 判定式（個別数値はすべてDBを参照）
+- 索敵・看破 vs 潜伏：`感覚 ＋ フィーラー ＋ スキル補正` vs `65 ＋ 状態・地形補正 ＋ スキル補正`
+  - 索敵側 >= 潜伏側 で視認（または奇襲阻止）。未満で未発見（または奇襲成立）。
+  - 奇襲成立時は命中+15（ゴースト時+20）、防御側の通常リアクションを省略し最終防御（回避またはガード-15）のみ可。
+- 移動射撃ペナ：`移動マス数 × 武器movePen`（射撃80↑で半減切捨て、射撃90↑でさらに+5相殺・最大0）。
+- 攻撃命中：`格闘 or 射撃 ＋ 武器speed ＋ スキル・地形・タグ補正 － 移動射撃ペナ`
+- 最終防御（回避またはガードの択一）：
+  - 回避：`機動×0.8(切捨て) ＋ フィーラー ＋ スキル・状態補正`
+  - ガード：`max(機動, 格闘)×0.8(切捨て) ＋ フィーラー ＋ スキル・状態補正`（攻撃値+15以上上回ると大成功）
+- 基本ダメージ：`武器dmg ＋ スキル・地形・タグ補正`
+- クラック成否判定（命中時のみ）：`感覚 ＋ スキル補正` vs `残PR割合基準値（90%↑:75 / 75～89%:65 / 51～74%:55 / 50%↓:40）＋ 機動×0.5(切捨て)`。成功時は対象PRを一撃で0にする。
+- トラップ突破：`機動×0.8(切捨て) ＋ フィーラー ＋ スキル・状態補正` vs `設置者戦術 ＋ スキル補正`（失敗で25ダメージ）。
+- エリア復帰：`機動 ＋ スキル・タグ補正` vs `攻撃値 ＋ 衝撃補正`（失敗でAREA OVER脱落）。
+- 環境ギミック：エリア定義の `cycle` に従い `pass` 条件を満たさないユニットへ `failEffect` を適用する。
+
+## 5. システムボイス
+- 開始：`FIELD GENERATION COMPLETE. STANDBY.` / `FIGHTERS DEPLOYED. COMBAT START!`
+- 撃破：`PROTECTION DEPLETED. [選手名] DOWN.`
+- 場外：`BOUNDARY VIOLATION DETECTED. [選手名] AREA OVER.`
+- 終了：`MATCH DECIDED. WINNER, [スクワッド名]!`
+- 引分：`MUTUAL DOWN CONFIRMED. NO SURVIVORS. RESULT: DRAW.`
+
+
+===== FILE: rules/schema.md =====
+# 出力JSONフォーマット（v2.0 超軽量差分スキーマ）
+
+試合の開始から決着までを1つの完全なJSON（jsonコードブロック）で出力すること。
+- `dbVersion` には現在DBのバージョン番号（例：`"2.0.0"`）を記録する。
+- `skillDict` / `stateDict` はビューアーが `db/` から直接読むため省略する。
+- `arena.baseMap` は8×8の初期地形のみ8行配列で1回出力。
+- `turns[i].destroyed` はそのターンに破壊された座標のみ。
+- `turns[i].overlays` はそのターン開始時に盤面上に存在する一時地形（`!!`・`@@`）を、キーを記号・値を座標配列とする形式（例：`{"!!": ["D2"], "@@": ["E4"]}`、空の時は `{}`）ですべて出力。
+- `turns[i].order` はID配列（補正で基礎戦術と異なる場合のみ `{ "id": "A-1", "tactics": 73 }`）。
+- `turns[i].moves` は移動したユニットのみ `{ "id": "A-1", "path": ["A4", "B4"] }`。
+- `turns[i].stats` は各ターン開始時点（行動前）のスナップショットを基準とし、第1ターンは全6体、第2ターン以降は前ターン開始時から変化した項目のみ記述する。`state` は文字列（複数時は `", "` 区切り、例：`"ゴースト, 逆境燃焼"`、脱落時は `{ "id": "B-1", "down": true }`）。
+- `events[].pr` は差分配列 `["A-1", -23]`（複数同時時は `[["A-1", -20], ["B-2", -30]]`）。必ずPR0到達まで厳密に検算する。
+- `events[].text` は「1行目：主体行動名」「判定行：主導/受動を各1行（`呼称 判定種別【数値】 ｜ 適用スキル・タグ`）」「最終行：確定結果のみ（`【】`や`vs`不可）」で統一。
+- `quotes` は `{ "pre": ["行動者呼称「…」"], "post": ["呼称「…」", "相手・周囲呼称「…」"] }` の前後分割形式。`pre` に行動前の宣言・掛け声、`post` に行動結果を受けた相手や周囲のリアクション（1～2件）を含める。
+- `plan`（方針）は該当キャラの口調・一人称を踏襲した行動前のモノローグ。
+- `commentary`・`result.summary` は星励演武の公式女性実況アナウンサーによる「」囲みの熱量あるセリフ（140～220文字目安）。
+
+## 構造テンプレート
+```json
+{
+  "date": "20260416",
+  "dbVersion": "2.0.0",
+  "arena": {
+    "id": "old_city",
+    "name": "旧市街",
+    "tags": ["outdoor", "closed", "many_obstacles", "high_elevation", "destructible"],
+    "effects": "タグ効果の簡潔な要約",
+    "baseMap": ["1: ..,..,##,..,^^,..,..,..", "..."]
+  },
+  "teamA": {
+    "name": "スクワッドA名",
+    "roster": [
+      { "id": "A-1", "charId": "alonzo", "name": "アロンゾ・クサナギ", "callName": "アロンゾ", "pr": 150, "pf": 100, "feeler": 5, "stats": "格84 射32 機72 感62 戦68", "gear": "バイソン, ノヴァ", "skills": "超硬プロテクション, 逆境燃焼, 勝利の執念, 弁舌, パワースロー" }
+    ]
+  },
+  "teamB": { "name": "スクワッドB名", "roster": [] },
+  "turns": [
+    {
+      "turn": 1,
+      "env": "快晴 / ギミックなし",
+      "order": ["B-2", "A-1"],
+      "overlays": {},
+      "moves": [{ "id": "B-2", "path": ["H4", "G4"] }],
+      "stats": [{ "id": "A-1", "pos": "A4", "pr": 150, "pf": 100, "equipped": "バイソン", "stored": ["ノヴァ"] }],
+      "logs": [
+        {
+          "actor": "B-2",
+          "plan": "キャラ本人の口調での行動前思考",
+          "prep": "ゴースト展開",
+          "quotes": { "pre": ["呼称「…」"], "post": ["呼称「…」"] },
+          "events": [
+            { "type": "move", "text": "[H4(平地) → G4(平地)]" },
+            { "type": "hit", "text": "武器名（スキル名）\n呼称 命中【90】 ｜ 適用スキル\n呼称 回避【72】\nPR -25ダメージ", "pf": "PF -12", "pr": ["A-1", -25] }
+          ]
+        }
+      ],
+      "endPhase": {
+        "gimmick": "ギミック結果（該当なし時は省略）",
+        "gimmickFailed": [],
+        "pfRecovery": [{ "id": "A-1", "gain": 15, "after": 85 }]
+      },
+      "commentary": "「実況セリフ」"
+    }
+  ],
+  "result": {
+    "winner": "勝利スクワッド名",
+    "endTurn": "第Nターン決着",
+    "voice": "MATCH DECIDED. WINNER, スクワッド名!",
+    "survivors": ["[A-1] 選手名（残PR 120/150 / PF 80/100）"],
+    "fallen": ["[B-1] 選手名（第Nターン / 撃破：A-1 選手名）"],
+    "comments": [{ "id": "A-1", "name": "呼称", "side": "A", "text": "試合後コメント" }],
+    "summary": "「総評・MVP実況セリフ」"
+  }
+}
+
+
+===== FILE: db/version.json =====
+{
+  "version": "2.0.0",
+  "updated": "2026-04-16",
+  "note": "5能力化・PF/武器完全数値化・スキルタイミング統一・ピークフロー改名"
+}
+
+
+===== FILE: db/tags.json =====
+[
+  {
+    "id": "outdoor",
+    "name": "屋外",
+    "effects": "長距離射線通り良好。晴天時の強化条件を満たす。",
+    "mods": {},
+    "mapGen": null
+  },
+  {
+    "id": "closed",
+    "name": "閉所",
+    "effects": "距離3マス以内の白兵・射撃命中+5。距離6マス以上の狙撃命中-5。",
+    "mods": { "closeHit": 5, "longSnipeHit": -5 },
+    "mapGen": "閉塞感のある壁や通路構造にする。"
+  },
+  {
+    "id": "dark",
+    "name": "暗所",
+    "effects": "全ユニットの知覚範囲-2マス。通常射撃命中-5。潜伏判定+5。",
+    "mods": { "senseRange": -2, "rangedHit": -5, "stealth": 5 },
+    "mapGen": null
+  },
+  {
+    "id": "low_visibility",
+    "name": "視界不良",
+    "effects": "全ユニットの知覚範囲-1マス（暗所と重複時は計-3、下限2マス）。",
+    "mods": { "senseRange": -1 },
+    "mapGen": "遮蔽や霧・植生で直線射線が通りにくい配置にする。"
+  },
+  {
+    "id": "few_cover",
+    "name": "遮蔽少",
+    "effects": "遮蔽物が少なく射撃・狙撃が通りやすい。",
+    "mods": {},
+    "mapGen": "遮蔽(##)を2～4マス配置する。"
+  },
+  {
+    "id": "many_obstacles",
+    "name": "障害物多",
+    "effects": "遮蔽物が多く奇襲・近接戦が発生しやすい。",
+    "mods": {},
+    "mapGen": "遮蔽(##)を10～14マス配置する。"
+  },
+  {
+    "id": "high_elevation",
+    "name": "高低差",
+    "effects": "高台が多く立体機動や射程差が重要になる。",
+    "mods": {},
+    "mapGen": "高台(^^)を8～14マス配置し、段差を明確にする。"
+  },
+  {
+    "id": "flat",
+    "name": "平坦",
+    "effects": "高低差が少なく移動と射撃の基本力が問われる。",
+    "mods": {},
+    "mapGen": "高台(^^)は0～4マスに抑える。"
+  },
+  {
+    "id": "weather",
+    "name": "天候変化",
+    "effects": "2ターンごとに天候（快晴・曇天・降雨・濃霧・突風）が推移。濃霧=知覚-2、降雨=機動-5、突風=強風と同等。",
+    "mods": {},
+    "mapGen": null
+  },
+  {
+    "id": "wind",
+    "name": "強風",
+    "effects": "距離5マス以上の射撃および通常投擲の命中-10。",
+    "mods": { "longRangeHit": -10, "throwHit": -10 },
+    "mapGen": null
+  },
+  {
+    "id": "destructible",
+    "name": "破壊可能",
+    "effects": "高火力攻撃や地形破壊効果により遮蔽物が崩壊（平地化＋崩落ダメージ+5）。",
+    "mods": { "collapseDmg": 5 },
+    "mapGen": null
+  },
+  {
+    "id": "fall_hazard",
+    "name": "落下危険",
+    "effects": "エリア復帰判定-10。",
+    "mods": { "areaReturn": -10 },
+    "mapGen": "場外(XX)を全体の2～3割（13～19マス）配置する。"
+  },
+  {
+    "id": "gimmick",
+    "name": "環境ギミック",
+    "effects": "各エリア所定の周期・条件で環境ギミック判定が発生する。",
+    "mods": {},
+    "mapGen": "ギミック地形(~~)を4～8マス配置する。"
+  }
+]
+
+
+===== FILE: db/arenas.json =====
+[
+  {
+    "id": "plains",
+    "name": "平原",
+    "tags": ["outdoor", "few_cover", "flat", "weather"],
+    "gimmick": null,
+    "desc": "視界が開けた丘陵地帯。遮蔽物は岩陰と疎林のみ。純粋な射撃精度と連携力が試される基本マップ。"
+  },
+  {
+    "id": "cave",
+    "name": "洞窟",
+    "tags": ["closed", "dark", "many_obstacles", "gimmick"],
+    "gimmick": {
+      "name": "反響・暗所撹乱",
+      "cycle": "every",
+      "pass": [{ "stat": "sense", "min": 75 }, { "stat": "feeler", "min": 10 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "薄暗い鍾乳洞。紫水晶が淡く発光し、音響が反響しやすい。"
+  },
+  {
+    "id": "old_city",
+    "name": "旧市街",
+    "tags": ["outdoor", "closed", "many_obstacles", "high_elevation", "destructible"],
+    "gimmick": null,
+    "desc": "崩壊したビル群を再現した廃墟都市。車や瓦礫など遮蔽物が多く、CQBや奇襲に適している。"
+  },
+  {
+    "id": "ravine",
+    "name": "渓谷",
+    "tags": ["outdoor", "high_elevation", "weather", "fall_hazard"],
+    "gimmick": null,
+    "desc": "紅葉美しい秋の山岳地帯。激流や滝、吊り橋など高低差が激しく落下の危険性が高い。"
+  },
+  {
+    "id": "western",
+    "name": "ウエスタン",
+    "tags": ["outdoor", "closed", "flat", "destructible"],
+    "gimmick": null,
+    "desc": "荒野の開拓地を模したセット。木造建築は破壊が容易。"
+  },
+  {
+    "id": "great_dune",
+    "name": "大砂丘",
+    "tags": ["outdoor", "few_cover", "gimmick"],
+    "gimmick": {
+      "name": "流砂・足場変動",
+      "cycle": "every",
+      "pass": [{ "stat": "mobility", "min": 75 }, { "stat": "feeler", "min": 10 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "見渡す限りの砂漠地帯。流砂の罠が各所に発生し、遮蔽物が皆無に等しく長距離狙撃が脅威。"
+  },
+  {
+    "id": "night_cemetery",
+    "name": "夜の墓地",
+    "tags": ["outdoor", "dark", "low_visibility", "many_obstacles", "flat", "gimmick"],
+    "gimmick": {
+      "name": "幻影・霧の撹乱",
+      "cycle": "even",
+      "pass": [{ "stat": "tactics", "min": 75 }, { "stat": "feeler", "min": 10 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "霧に包まれたゴシックな墓地。視界不良で、幽霊のような幻影が蔓延る。"
+  },
+  {
+    "id": "sky_fleet",
+    "name": "空中艦隊",
+    "tags": ["outdoor", "high_elevation", "wind", "fall_hazard"],
+    "gimmick": null,
+    "desc": "飛行する複数の飛行甲板群。強風で弾道補正が必須で、甲板間のジャンプ移動が必要。"
+  },
+  {
+    "id": "jungle",
+    "name": "密林",
+    "tags": ["outdoor", "dark", "low_visibility", "many_obstacles", "gimmick"],
+    "gimmick": {
+      "name": "天然の蔦トラップ",
+      "cycle": "every",
+      "pass": [{ "stat": "sense", "min": 80 }, { "stat": "mobility", "min": 80 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "巨大植物が生い茂るジャングル。視界不良で天然の蔦トラップが潜む。"
+  },
+  {
+    "id": "bunker",
+    "name": "地下要塞",
+    "tags": ["closed", "many_obstacles", "high_elevation"],
+    "gimmick": null,
+    "desc": "幾重もの鉄門と防壁に守られた軍事施設。人工的な高低差があり、陣地の奪い合いになる。"
+  },
+  {
+    "id": "ocean_base",
+    "name": "洋上基地",
+    "tags": ["outdoor", "wind", "gimmick"],
+    "gimmick": {
+      "name": "高波襲来",
+      "cycle": "every",
+      "pass": [{ "stat": "tactics", "min": 75 }, { "stat": "mobility", "min": 80 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "激しい荒波に囲まれたメガフロート。海水落下もエリア内で、定期的に高波が押し寄せる。"
+  }
+]
+
+
+===== FILE: db/gears.json =====
+[
+  { "id": "wolf_fang", "name": "狼牙", "category": "melee", "dmg": 30, "range": 1, "speed": 0, "guard": 20, "pfCost": 8, "movePen": 0, "skills": ["quick_draw", "bullet_cut", "combo_strike"], "desc": "頑強な直刀。取り回しやすく高い信頼性。" },
+  { "id": "noir", "name": "ノワール", "category": "melee", "dmg": 23, "range": 1, "throwRange": 4, "speed": 0, "guard": 5, "pfCost": 5, "movePen": 0, "skills": ["quick_draw", "stealth", "throw", "volley_throw", "curve_throw", "combo_strike"], "desc": "光を反射しない隠密仕様の漆黒ダガー。投擲しやすい。" },
+  { "id": "hellion", "name": "ヘリオン", "category": "melee", "dmg": 50, "range": 1, "speed": 0, "guard": 15, "pfCost": 18, "movePen": 0, "skills": ["blade_wave", "pierce_wave", "great_wave", "sweep"], "desc": "重厚な両手剣。活性PF消費で遠距離斬撃『光刃』を放つ。" },
+  { "id": "vixen", "name": "ヴィクセン", "category": "melee", "dmg": 30, "range": 1, "speed": 0, "guard": 15, "pfCost": 12, "movePen": 0, "skills": ["armor_pierce", "charging", "thrust_move", "acrobat"], "desc": "反重力機構を備えた流麗な長槍。加速突撃と空中機動。" },
+  { "id": "bison", "name": "バイソン", "category": "melee", "dmg": 50, "range": 1, "speed": 0, "guard": 15, "pfCost": 25, "movePen": 0, "skills": ["rocket_swing", "earthquake", "smoke", "smash", "terrain_break", "armor_break"], "desc": "噴射口付きの大型ハンマー。ロケット推力の粉砕強打と未燃焼煙幕。" },
+  { "id": "alabaster", "name": "アラバスター", "category": "melee", "dmg": 23, "range": 1, "speed": 0, "guard": 20, "pfCost": 12, "movePen": 0, "skills": ["always_equipped", "pf_shield", "covering", "combo_strike", "just_guard"], "desc": "前腕を覆う軽量合金グローブ。活性PFシールドを展開。" },
+  { "id": "motor_gale", "name": "モーターゲイル", "category": "melee", "dmg": 30, "range": 1, "speed": 0, "guard": 5, "pfCost": 12, "movePen": 0, "skills": ["always_equipped", "thrust_move", "combo_strike", "acrobat", "kick_away"], "desc": "踵からジェット噴射する高機動推進ブーツ。" },
+  { "id": "valiant", "name": "バリアント", "category": "melee", "dmg": 15, "range": 1, "speed": 0, "guard": 25, "pfCost": 8, "movePen": 0, "skills": ["always_equipped", "mobile_cover", "heavy_gear", "transform_shield", "reflect", "charging", "covering"], "desc": "腕固定の小型円盾。X字状にスライド変形して大盾化。" },
+  { "id": "crocodile", "name": "クロコダイル", "category": "melee", "dmg": 50, "range": 1, "speed": 0, "guard": 15, "pfCost": 25, "movePen": 0, "skills": ["sweep", "crunch", "great_cleave", "terrain_break", "armor_break"], "desc": "刃部が高速回転するエンジン搭載の大型戦斧。" },
+  { "id": "hustler", "name": "ハスラー", "category": "melee", "dmg": 23, "range": 1, "speed": 0, "guard": 5, "pfCost": 5, "movePen": 0, "skills": ["always_equipped", "trap_set", "wire_web", "wire_move", "marionette"], "desc": "強度と弾性に優れたPFワイヤーを射出する指輪型デバイス。" },
+  { "id": "glory", "name": "グローリー", "category": "ranged", "dmg": 18, "grenadeDmg": 25, "range": 3, "speed": 0, "pfCost": 5, "movePen": -1, "skills": ["quick_draw", "stealth", "fast_shot", "precision", "ricochet", "emp_grenade", "assault_aim"], "desc": "下部銃身から電磁麻痺榴弾も撃てる実用ハンドガン。" },
+  { "id": "thunderbolt", "name": "サンダーボルト", "category": "ranged", "dmg": 25, "range": 5, "speed": 5, "pfCost": 12, "movePen": -4, "skills": ["quick_draw", "precision", "suppress_fire", "focus_fire"], "desc": "高精度で弾速の速い中距離主流アサルトライフル。" },
+  { "id": "cobra", "name": "コブラ", "category": "ranged", "dmg": 18, "range": 2, "speed": 0, "pfCost": 5, "movePen": -1, "skills": ["quick_draw", "suppress_fire", "assault_aim"], "desc": "低コストで取り回す閉所制圧向けの短機関銃。" },
+  { "id": "hedgehog", "name": "ヘッジホッグ", "category": "ranged", "dmg": 35, "range": 2, "speed": 0, "pfCost": 12, "movePen": -4, "skills": ["fast_shot", "suppress_fire", "assault_aim", "smash"], "desc": "高衝撃力で瞬間的な弾の壁を形成する散弾銃。" },
+  { "id": "azure", "name": "アズール", "category": "ranged", "dmg": 25, "range": 6, "speed": -5, "pfCost": 8, "movePen": -2, "skills": ["stealth", "precision", "true_shot", "curve_shot", "arrow_rain", "multi_target"], "desc": "静粛性と変則曲射を両立したPF機械弓。" },
+  { "id": "murakumo", "name": "ムラクモ", "category": "ranged", "dmg": 35, "range": 5, "speed": -10, "pfCost": 18, "movePen": -6, "skills": ["auto_guide", "multi_target", "multi_dir", "encircle", "trap_missile"], "desc": "リストデバイスから直接複数展開する誘導炸裂弾。" },
+  { "id": "vulture", "name": "バルチャー", "category": "ranged", "dmg": 25, "range": 6, "speed": 10, "pfCost": 18, "movePen": -6, "skills": ["always_equipped", "combine", "decoy", "multi_target", "multi_dir"], "desc": "レーザーを撃つ飛行攻撃端末。3機以上同時制御にはフィーラー20以上が必要。" },
+  { "id": "cascade", "name": "カスケード", "category": "ranged", "dmg": 35, "range": 5, "speed": 5, "pfCost": 25, "movePen": -8, "skills": ["armor_pierce", "suppress_fire", "full_burst", "terrain_break"], "desc": "遮蔽物ごと薙ぎ払う6本回転銃身の大型機関銃。" },
+  { "id": "hyperion", "name": "ハイペリオン", "category": "ranged", "dmg": 45, "range": 8, "speed": 10, "pfCost": 18, "movePen": -6, "skills": ["precision", "armor_pierce", "heavy_gear", "long_snipe", "true_shot"], "desc": "長射程・高貫通・高威力の大口径狙撃銃。" },
+  { "id": "nova", "name": "ノヴァ", "category": "ranged", "dmg": 35, "range": 3, "speed": -10, "pfCost": 12, "movePen": -4, "skills": ["smoke", "trap_set", "stun_bomb", "chain_blast", "terrain_break"], "desc": "投擲・壁床設置センサー起爆が可能な長方形の札型爆弾。" }
+]
+
+
+===== FILE: db/states.json =====
+[
+  { "id": "ghost", "name": "ゴースト", "desc": "潜伏+20、未発見攻撃で奇襲成立、ターン維持PF10、終了時PF自然回復+0の認識阻害状態。" },
+  { "id": "spotted", "name": "捕捉", "desc": "通常認識状態（ゴースト・奇襲の適用外）。遮蔽隣接待機または煙幕通過・待機で解除。" },
+  { "id": "bound", "name": "拘束", "desc": "次行動の移動力-1（空間網時は移動力半減・最低1）、回避判定-10。" },
+  { "id": "stun", "name": "スタン", "desc": "1行動消費まで命中・回避-20。" },
+  { "id": "degrade", "name": "ギア劣化", "desc": "2ターンの間、該当オルタギアのDmg2段階相当低下。" },
+  { "id": "intuition", "name": "直感", "desc": "『クラック職人』の攻撃がガードされるたび+1蓄積。1ごとにクラック成否判定+5。" },
+  { "id": "under", "name": "アンダー", "desc": "残PF0枯渇状態。通常移動・消費PF0リアクションおよび次ターン以降の『アンダーリカバリー』のみ可。" },
+  { "id": "cooldown", "name": "冷却中", "desc": "フルバースト使用後、次自行動終了までカスケード以外のみ使用可。" },
+  { "id": "hyper_charge", "name": "ハイパーチャージ", "desc": "完了行動まで回避・ガード-20となるチャージ待機状態。" },
+  { "id": "adversity_burn", "name": "逆境燃焼", "desc": "条件成立時に発動し、命中・回避・ダメージ+10。" },
+  { "id": "adversity_burst", "name": "逆境爆発", "desc": "逆境燃焼から進化し、命中・回避・ダメージ+20。" },
+  { "id": "peak_flow", "name": "ピークフロー", "desc": "対抗判定で+15以上の大差成功時に発動（2T持続）。フィーラー関連判定+15。" },
+  { "id": "magic_charge", "name": "魔球蓄積", "desc": "次回ノヴァ投擲1回を射程5マス・命中+20・Dmg+20へ強化。" },
+  { "id": "water_mirror", "name": "水鏡待機", "desc": "インターセプト・カウンター+15。未迎撃で次行動ならPF50居合斬りを解放可。" },
+  { "id": "combined", "name": "合体", "desc": "バルチャー背部連結飛行（移動+2, 高台コスト1, 遮蔽跳躍, 回避+10, 復帰+10）。通常射撃のみ可。" },
+  { "id": "mobile_cover", "name": "移動掩蔽", "desc": "自身を遮蔽物と同等扱いとし、射線上の味方への射撃命中-10。" },
+  { "id": "skill_locked", "name": "個人スキル無効", "desc": "『弁舌』により指定個人スキル1種が次行動終了まで無効化（各対象1試合1回）。" },
+  { "id": "down", "name": "脱落", "desc": "PR0またはエリアオーバーで強制転送。以降の出場権終了。" }
+]
+
+
+===== FILE: db/skills/common.json =====
+[
+  { "id": "evade", "name": "回避", "origin": "common", "timing": "REACTION", "stackable": false, "pfCost": 0, "pfMode": "free", "require": "攻撃被弾時", "summary": "機動×0.8＋フィーラー＋各種補正で攻撃の命中を避ける基本防御判定。" },
+  { "id": "counter", "name": "カウンター", "origin": "common", "timing": "REACTION", "stackable": false, "pfCost": 0, "pfMode": "weapon", "require": "単体攻撃被弾かつ白兵射程内（1T1回）", "summary": "格闘＋フィーラー＋武器リーチ補正が攻撃命中値を+15以上上回ると被弾無効化し通常反撃。" },
+  { "id": "area_return", "name": "エリア復帰", "origin": "common", "timing": "ON_FATAL", "stackable": false, "pfCost": 0, "pfMode": "free", "require": "場外(XX・盤面外)強制移動時", "summary": "機動＋機動系補正で境界手前へ踏みとどまる判定。失敗時はAREA OVER脱落。" },
+  { "id": "crack_aim", "name": "クラック狙い", "origin": "common", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 10, "pfMode": "add", "require": "攻撃宣言時", "summary": "白兵は命中-30、射撃は基礎射撃値-60のみで判定。命中時に通常ダメージ後、クラック成否判定を行う。" },
+  { "id": "ghost", "name": "ゴースト", "origin": "common", "timing": "FREE", "stackable": false, "pfCost": 10, "pfMode": "fixed", "require": "『捕捉』外かつ残PF1以上", "summary": "潜伏+20・未発見攻撃で奇襲成立・ターン維持PF10・終了時PF回復0の認識阻害状態へ移行。" },
+  { "id": "scan", "name": "状況把握", "origin": "common", "timing": "ACTION", "stackable": false, "pfCost": 5, "pfMode": "fixed", "require": "主行動枠", "summary": "この瞬間のみ知覚範囲+2・索敵判定+15で索敵し、発覚した敵へ『捕捉』状態を付与する。" },
+  { "id": "intercept", "name": "インターセプト", "origin": "common", "timing": "REACTION", "stackable": false, "pfCost": 0, "pfMode": "free", "require": "単一射線の飛来弾体被弾時（1T1回）", "summary": "格闘or射撃×0.8＋迎撃性能＋相手弾速補正が攻撃命中値を上回ると飛来攻撃を完全無力化。" },
+  { "id": "parry", "name": "パリィ", "origin": "common", "timing": "REACTION", "stackable": false, "pfCost": 0, "pfMode": "free", "require": "白兵オルタギア装備かつ白兵被弾時", "summary": "ガード判定+15を選択可能。成功時は装備中白兵オルタギアのguard値分だけダメージ軽減。" },
+  { "id": "overcharge", "name": "オーバーチャージ", "origin": "common", "timing": "ATTACK_MOD", "altTiming": "REACTION", "stackable": true, "pfCost": 20, "pfMode": "range", "require": "攻撃時（射撃・エネルギー白兵）または回避・ガード時（追加PF20～40）", "summary": "攻撃時はDmg+10～+20または突破+5～+10。防御時は回避orガード+10～+20（ガード軽減も+10～+20）。" },
+  { "id": "under_recovery", "name": "アンダーリカバリー", "origin": "common", "timing": "ACTION", "stackable": false, "pfCost": 0, "pfMode": "free", "require": "アンダー移行の次ターン以降", "summary": "現在PFを最大PFの50%（端数切捨て）まで回復し、アンダー状態を解除する。" }
+]
+
+
+===== FILE: db/skills/gear.json =====
+[
+  { "id": "always_equipped", "name": "常時装着", "origin": "gear", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "常時", "summary": "装着したまま他兵装と併用でき、攻撃と並行して防御・機動・端末展開が可能。" },
+  { "id": "heavy_gear", "name": "重装備", "origin": "gear", "timing": "PRE_TURN", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "装着中（格納時は除外）", "mods": { "initiative": -15 }, "summary": "重量・取り回しにより、装着中は行動順比較値-15。" },
+  { "id": "quick_draw", "name": "高速ドロー", "origin": "gear", "timing": "FREE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "この兵装の出し入れ時", "summary": "即時ドロー・即時格納が可能。1行動内の複数回換装やリアクション時の即座取り出しに対応。" },
+  { "id": "stealth", "name": "隠蔽", "origin": "gear", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "常時", "mods": { "stealth": 10 }, "summary": "潜伏判定および奇襲判定値+10。" },
+  { "id": "fast_shot", "name": "早撃ち", "origin": "gear", "timing": "PRE_TURN", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "装着中", "mods": { "initiative": 5 }, "summary": "行動順比較値+5。未行動の敵への先制攻撃や高速ドロー直後の攻撃命中+15。" },
+  { "id": "precision", "name": "精密射撃", "origin": "gear", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "射撃時", "mods": { "rangedHit": 10 }, "summary": "射撃命中判定+10。" },
+  { "id": "mobile_cover", "name": "移動掩蔽", "origin": "gear", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "非攻撃時の移動・待機後", "summary": "自身を遮蔽物と同等扱いとし、自身を射線に挟む味方への射撃命中-10。" },
+  { "id": "combine", "name": "合体", "origin": "gear", "timing": "FREE", "stackable": false, "pfCost": 0, "pfMode": "free", "require": "バルチャー複数機保持", "summary": "背部連結飛行（移動+2, 高台コスト1, 遮蔽跳躍, 回避+10, 復帰+10）。合体中は通常射撃のみ可。" },
+  { "id": "throw", "name": "投擲", "origin": "gear", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "白兵武器投擲時", "summary": "距離4マスへ投げ放って攻撃し、遠隔格納で即回収する。" },
+  { "id": "armor_pierce", "name": "対物貫通", "origin": "gear", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "射撃・突き時", "summary": "遮蔽・防壁・シールドによる遮断を貫通（遮蔽越し時はDmg-10、ガード軽減半減）。通常攻撃扱い。" },
+  { "id": "long_snipe", "name": "長距離狙撃", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "射撃後（必中問わず）", "summary": "銃声と射線痕により知覚範囲外含む全敵に視認され、自身へ『捕捉』状態を付与する。" },
+  { "id": "auto_guide", "name": "自動誘導", "origin": "gear", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "射撃時", "summary": "遮蔽・煙幕を無視して誘導攻撃（遮蔽越し時命中-5）。移動射撃ペナルティ無効。" },
+  { "id": "pf_shield", "name": "PFシールド", "origin": "gear", "timing": "REACTION", "stackable": false, "pfCost": 10, "pfMode": "fixed", "require": "被弾時", "mods": { "guard": 20, "mitigation": 30 }, "summary": "ガード判定+20を有効化し、成功時はダメージ30軽減。" },
+  { "id": "transform_shield", "name": "変形シールド", "origin": "gear", "timing": "REACTION", "stackable": false, "pfCost": 5, "pfMode": "fixed", "require": "被弾時", "mods": { "guard": 25, "mitigation": 40 }, "summary": "ガード判定+25、成功時ダメージ40軽減（大成功時は強制移動・拘束等も遮断）。" },
+  { "id": "reflect", "name": "リフレクト", "origin": "gear", "timing": "REACTION", "stackable": false, "pfCost": 10, "pfMode": "fixed", "require": "被弾時", "mods": { "guard": 15, "mitigation": 40 }, "summary": "ガード判定+15、成功時40軽減＋元武器威力の半分を攻撃者か射程4内へ反射（大成功時は被ダメ0・全額反射）。" },
+  { "id": "covering", "name": "カバーリング", "origin": "gear", "timing": "REACTION", "stackable": false, "pfCost": 12, "pfMode": "fixed", "require": "周囲1マス内の味方被弾時（1T1回）", "summary": "味方への攻撃に割り込み、自身のPFシールドまたは変形シールドで軽減を肩代わり。" },
+  { "id": "decoy", "name": "身代わり", "origin": "gear", "timing": "REACTION", "stackable": false, "pfCost": 8, "pfMode": "fixed", "require": "非合体時・射程5内の自身/味方への単体攻撃・非奇襲", "summary": "射撃×0.8＋弾速10＋相手速度補正で対抗。勝利で端末1機犠牲にしダメージ・副次効果0化。" },
+  { "id": "charging", "name": "チャージング", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 15, "pfMode": "add", "require": "射程1マス攻撃時", "summary": "対象を攻撃方向へ1～2マス強制移動（衝撃+10）させつつ自身も手前マスへ追従突進。" },
+  { "id": "trap_set", "name": "トラップ設置", "origin": "gear", "timing": "FREE", "stackable": true, "pfCost": 10, "pfMode": "fixed", "require": "1T1回・射程3マス内の空きマス", "summary": "設置トラップ(!!)を配置。敵の進入・離脱・隣接通過時に起動し、突破失敗で25ダメージ（1回消滅）。" },
+  { "id": "wire_web", "name": "空間網", "origin": "gear", "timing": "ACTION", "stackable": false, "pfCost": 15, "pfMode": "fixed", "require": "主行動枠", "summary": "3×3マスにワイヤー網(!!)を2T展開。範囲内の敵は『拘束』（移動半減）を受け通過ごとに突破判定。" },
+  { "id": "rocket_swing", "name": "ロケットスイング", "origin": "gear", "timing": "MOVE", "stackable": false, "pfCost": 15, "pfMode": "fixed", "require": "移動＋攻撃時", "summary": "移動+2・高台コスト1・遮蔽跳躍・エリア復帰+25を得つつ接敵目標へ粉砕打撃（命中+10）。" },
+  { "id": "earthquake", "name": "アースクエイク", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 15, "pfMode": "add", "require": "白兵攻撃時", "summary": "着弾マスと周囲1マスを地形破壊し、範囲内の敵全員へ同時ダメージ＋強制移動を適用。" },
+  { "id": "smoke", "name": "煙幕展開", "origin": "gear", "timing": "FREE", "altTiming": "ACTION", "stackable": true, "pfCost": 5, "pfMode": "fixed", "require": "攻撃時または補助主行動", "summary": "対象マスと周囲1マスへ視線遮断の煙幕(@@)を2T展開（煙幕内・越しの潜伏+20）。" },
+  { "id": "volley_throw", "name": "一斉投擲", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 10, "pfMode": "add", "require": "投擲攻撃時", "summary": "最大3目標へ同時投擲（迎撃省略）または単体包囲投擲（命中+10・回避-10）。" },
+  { "id": "curve_throw", "name": "軌道変化", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 5, "pfMode": "add", "require": "投擲攻撃時", "summary": "湾曲軌道で遮蔽無視の死角攻撃（回避-10）。" },
+  { "id": "blade_wave", "name": "光刃", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 10, "pfMode": "add", "require": "白兵遠隔斬撃時", "summary": "射程2マス先、または目標＋周囲1マスの複数敵へ遠隔エネルギー斬撃。" },
+  { "id": "pierce_wave", "name": "突き光刃", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 15, "pfMode": "add", "require": "白兵遠隔斬撃時", "summary": "射程3マスの直進貫通光刃（遮蔽貫通・命中+10・Dmg+10）。" },
+  { "id": "great_wave", "name": "大光刃", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 20, "pfMode": "add", "require": "白兵遠隔斬撃時", "summary": "射程3マス・幅3マスおよび周囲複数マスを一斉斬撃（Dmg+15）。範囲内の罠や空間網も消去。" },
+  { "id": "sweep", "name": "薙ぎ払い", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 10, "pfMode": "add", "require": "射程1マス白兵・複数対象", "summary": "対象マスおよび自身と対象に隣接する敵すべてを同時攻撃。" },
+  { "id": "crunch", "name": "噛み砕き", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 10, "pfMode": "add", "require": "白兵攻撃時", "summary": "命中時、対象に2ターンの『ギア劣化』（武器Dmg2段階相当低下）を付与。" },
+  { "id": "great_cleave", "name": "大切断", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 20, "pfMode": "fixed", "require": "白兵攻撃時", "summary": "対象マス＋周囲1マスを平地化（破壊可能時+5）し、あらゆるダメージ軽減を貫通してフルダメージ。" },
+  { "id": "ricochet", "name": "跳弾", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 5, "pfMode": "add", "require": "射撃時", "summary": "壁面反射で遮蔽無視攻撃を行い、遮蔽裏目標の回避-15。" },
+  { "id": "emp_grenade", "name": "電磁麻痺弾", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 0, "pfMode": "free", "require": "グローリー射撃時", "summary": "弾速-5・基本威力25扱い。PFシールド貫通、次行動まで『拘束』（移動-1・回避-10）を付与。" },
+  { "id": "suppress_fire", "name": "弾幕制圧", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 5, "pfMode": "add", "require": "複数対象射撃時", "summary": "目標と周囲1マスの複数敵へ同時射撃し『拘束』（移動-1・回避-10）を付与。" },
+  { "id": "focus_fire", "name": "一点集中射撃", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 15, "pfMode": "add", "require": "非移動（静止）時", "summary": "単体集中射撃により命中+10・Dmg+15・ガード軽減半減。" },
+  { "id": "true_shot", "name": "正射必中", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 15, "pfMode": "add", "require": "完全静止行動時（前後移動なし）", "summary": "命中判定+15、Dmg+10。" },
+  { "id": "curve_shot", "name": "変則曲射軌道", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 10, "pfMode": "add", "require": "射撃時", "summary": "遮蔽・煙幕を無視して死角から射撃し、対象回避-15。" },
+  { "id": "arrow_rain", "name": "矢の雨", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 12, "pfMode": "add", "require": "射撃時", "summary": "3×3マス矩形範囲へ広域曲射攻撃（遮蔽無視・回避-10）。" },
+  { "id": "multi_target", "name": "マルチターゲット", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 5, "pfMode": "add", "require": "複数対象射撃時", "summary": "射程内の周囲2マス範囲から2名まで同時攻撃（遮蔽越し時命中-5）。" },
+  { "id": "multi_dir", "name": "多方向攻撃", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 10, "pfMode": "add", "require": "非合体時（フィーラー20以上で3機↑稼働可）", "summary": "最大4マス範囲内の敵へ多方向包囲射撃（命中+10・回避-10～-15）。" },
+  { "id": "encircle", "name": "包囲弾", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 10, "pfMode": "add", "require": "誘導射撃時", "summary": "対象回避-15。命中の有無を問わず『拘束』（移動-1・回避-10）を付与。" },
+  { "id": "trap_missile", "name": "トラップミサイル", "origin": "gear", "timing": "FREE", "stackable": true, "pfCost": 18, "pfMode": "fixed", "require": "1T1回・空きマス", "summary": "待機爆雷(!!)を配置。周囲1マスを通過・待機した敵へ自動誘導攻撃（1回消滅）。" },
+  { "id": "full_burst", "name": "フルバースト", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 30, "pfMode": "add", "require": "非冷却中", "summary": "直線3マス×幅2マスを一斉掃射（回避-15・Dmg+20・対物貫通・地形破壊）。使用後は次自行動終了まで冷却中。" },
+  { "id": "stun_bomb", "name": "スタンボム", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 8, "pfMode": "add", "require": "ノヴァ投擲・起爆時", "summary": "Dmgを15固定・回避スキップ（迎撃・遮断可）し『スタン』（1行動まで命中・回避-20）を付与。" },
+  { "id": "chain_blast", "name": "連環起爆", "origin": "gear", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 12, "pfMode": "add", "require": "ノヴァ投擲・起爆時", "summary": "複数爆弾を遮蔽越しに連鎖起爆し3×3マス爆風（Dmg+10・強制移動1マス）。" },
+  { "id": "thrust_move", "name": "推力機動", "origin": "gear", "timing": "MOVE", "altTiming": "REACTION", "stackable": true, "pfCost": 10, "pfMode": "fixed", "require": "移動・範囲被弾時", "mods": { "initiative": 5, "move": 2, "areaReturn": 25, "trapBreak": 10 }, "summary": "移動+2・高台コスト1・遮蔽跳躍・行動順+5・復帰+25・罠突破+10。範囲被弾時は緊急脱出(機動+15)可。" },
+  { "id": "wire_move", "name": "ワイヤー機動", "origin": "gear", "timing": "MOVE", "altTiming": "REACTION", "stackable": true, "pfCost": 8, "pfMode": "fixed", "require": "移動・範囲被弾時", "mods": { "move": 2, "areaReturn": 25, "trapBreak": 10 }, "summary": "移動+2・高台コスト1・遮蔽跳躍・復帰+25・罠突破+10。目標1体を引き寄せ拘束付与。緊急脱出(機動+15)可。" },
+  { "id": "acrobat", "name": "アクロバット", "origin": "gear", "timing": "ATTACK_MOD", "altTiming": "REACTION", "stackable": true, "pfCost": 15, "pfMode": "fixed", "require": "回避・復帰・罠突破・白兵攻撃時", "summary": "防御時：回避+15・復帰+15・罠突破+10。白兵攻撃時：奇襲判定+25・命中+10。" },
+  { "id": "just_guard", "name": "ジャストガード", "origin": "gear", "timing": "REACTION", "stackable": true, "pfCost": 5, "pfMode": "fixed", "require": "カバーリング以外のガード判定時", "mods": { "guard": 15, "mitigationMult": 2 }, "summary": "ガード判定+15、最終軽減値を2倍化（大成功時は攻撃無力化）。" },
+  { "id": "combo_strike", "name": "連撃", "origin": "gear", "timing": "ATTACK_MOD", "stackable": true, "pfCost": 5, "pfMode": "add", "require": "距離1マス直接白兵攻撃時", "summary": "対象のガード判定値-10。" },
+  { "id": "bullet_cut", "name": "弾丸斬り", "origin": "gear", "timing": "REACTION", "stackable": true, "pfCost": 5, "pfMode": "fixed", "require": "単一射線弾体への迎撃時", "mods": { "intercept": 25 }, "summary": "インターセプト判定+25。成功で飛来攻撃を完全無力化。" },
+  { "id": "marionette", "name": "マリオネット", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 12, "pfMode": "add", "require": "ハスラー攻撃命中直後", "summary": "命中対象を任意方向の空きマス（または場外）へ2マス強制移動させる。" },
+  { "id": "assault_aim", "name": "アサルトエイム", "origin": "gear", "timing": "ATTACK_MOD", "stackable": true, "pfCost": 10, "pfMode": "add", "require": "白兵主攻撃との併用時（1T1回）", "summary": "格納中のこの銃器を高速ドローして追加射撃し、即座に元の装備へ戻す。" },
+  { "id": "smash", "name": "スマッシュ", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "攻撃命中時（任意）", "summary": "対象を攻撃方向へ1～2マス強制移動。遮蔽物激突時は追加ダメージ+15。" },
+  { "id": "terrain_break", "name": "地形破壊", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "対応ギア攻撃・起爆時（任意）", "summary": "対象マスと周囲1マスの遮蔽・高台・設置罠を平地化（破壊可能タグ時は崩落+5）。" },
+  { "id": "armor_break", "name": "装甲破砕", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "攻撃命中時（任意）", "summary": "対象のガード軽減効果および各種ダメージ軽減効果をすべて半減。" },
+  { "id": "kick_away", "name": "キックアウェイ", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "モーターゲイル命中直後（任意）", "summary": "反動と噴射で即座に2マスまでの空きマスへ移動（高台コスト1・遮蔽跳躍可）。" }
+]
+
+
+===== FILE: db/skills/personal.json =====
+[
+  { "id": "ultra_hard_pr", "name": "超硬プロテクション", "origin": "personal", "timing": "REACTION", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "クラック以外の通常攻撃被弾時", "summary": "通常攻撃による被ダメージを20%軽減する。" },
+  { "id": "body_strength", "name": "肉体強度", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "常時", "mods": { "meleeDmg": 5, "directDmgReduce": 5 }, "summary": "白兵・格闘ダメージ+5、直撃ダメージ-5軽減。" },
+  { "id": "super_strength", "name": "怪力無双", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "攻撃時", "mods": { "allDmg": 5 }, "summary": "白兵および射撃の攻撃ダメージ+5。" },
+  { "id": "high_output_pf", "name": "高出力PF", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "攻撃時", "mods": { "allDmg": 5 }, "summary": "攻撃ダメージ+5。" },
+  { "id": "pf_cycle", "name": "PF循環", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "常時", "summary": "スキル・射撃による活性PF消費量半減（端数切捨て）。" },
+  { "id": "pf_superconduct", "name": "PF超伝導", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "攻撃時", "summary": "エネルギー機能のない白兵武器を含む全白兵オルタギアで『オーバーチャージ』を適用可能にする。" },
+  { "id": "inner_burst", "name": "内力爆発", "origin": "personal", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "アラバスター・モーターゲイル命中時", "summary": "対象へ『装甲破砕』と同等効果（軽減半減）を付与。" },
+  { "id": "run_and_gun", "name": "ランアンドガン", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "移動後射撃時", "summary": "移動距離に応じた移動射撃ペナルティを無効化する。" },
+  { "id": "frail", "name": "虚弱体質", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "第5ターン以降", "summary": "第5ターン以降、行動時に機動-10・移動力-1マス。" },
+  { "id": "wide_feeler", "name": "広域フィーラー", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "判定時", "mods": { "scan": 15, "trapBreak": 10 }, "summary": "索敵・看破判定+15、遠距離回避・トラップ突破判定+10。" },
+  { "id": "future_sight", "name": "未来視", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "状態異常・個人スキル無効でない時", "mods": { "hit": 20, "evade": 20, "scan": 25, "trapBreak": 10 }, "summary": "攻撃命中+20・回避+20・看破+25・罠突破+10。" },
+  { "id": "peak_flow", "name": "ピークフロー", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "対抗判定で+15以上の大差成功時", "summary": "2ターン持続の『ピークフロー』状態となり、フィーラー関連判定（索敵・看破・回避・ガード・カウンター・迎撃・罠突破）に+15。" },
+  { "id": "extreme_vision", "name": "動体視力極限", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "判定時", "mods": { "evade": 10, "counter": 10, "intercept": 10, "trapBreak": 10 }, "summary": "回避・カウンター・インターセプト・トラップ突破判定+10。" },
+  { "id": "data_analysis", "name": "データ解析", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "視認済みの交戦対象（自身攻撃/被弾対象）", "summary": "該当対象に対し、味方全体の命中・回避・トラップ突破判定+10（索敵共有）。" },
+  { "id": "hawk_eye", "name": "鷹の目", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "自ターン索敵フェイズ", "summary": "視認した敵すべてへ自動的に『捕捉』状態を付与する。" },
+  { "id": "tactical_eye", "name": "戦術眼", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "判定時", "mods": { "trapBreak": 10, "trapDc": 10 }, "summary": "対象の回避・ガード判定-10。自身の設置トラップ難易度+10、罠突破判定+10。" },
+  { "id": "weather_forecast", "name": "気象予報", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "生存中", "summary": "味方全員の環境ギミック判定を免除。ギミック発生時、任意敵1名の判定を強制失敗させる。" },
+  { "id": "battlefield_sense", "name": "常在戦場", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "判定時", "mods": { "hit": 10, "evade": 10, "trapBreak": 10 }, "summary": "非ゴースト時の潜伏+15、遮蔽・煙幕からの奇襲命中+15、命中・回避・罠突破+10。" },
+  { "id": "ghost_master", "name": "ゴースト熟達", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "判定時", "mods": { "stealth": 15, "trapDc": 10 }, "summary": "ゴースト中も追加PF+5でゴーストリークせず維持可。潜伏+15、未発見時命中+5、罠難易度+10。" },
+  { "id": "crack_artisan", "name": "クラック職人", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "自身の攻撃がガードされた時", "summary": "状態『直感』+1を蓄積（重複可）。直感1ごとに『クラック狙い』の成否判定+5。" },
+  { "id": "gun_fu", "name": "ガンフー", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "至近距離射撃時（距離2マス以内）", "summary": "命中+15、移動射撃ペナ無効、対象の反撃・回避判定-10。" },
+  { "id": "handicap_habit", "name": "ハンデ癖", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "思考時", "summary": "遮蔽退避や奇襲より正面突破や強敵との直接交戦を優先する。" },
+  { "id": "seamless", "name": "天衣無縫", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "拘束・移動制限なし時", "mods": { "evade": 15, "trapBreak": 10 }, "summary": "回避判定+15、トラップ突破判定+10。" },
+  { "id": "sprint", "name": "疾走", "origin": "personal", "timing": "MOVE", "altTiming": "REACTION", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "移動・範囲被弾時", "mods": { "areaReturn": 10 }, "summary": "平地のみ移動+2マス（障害物・高台含む時+1）、復帰+10。範囲被弾時はPF0で緊急脱出（機動+10）可。" },
+  { "id": "dual_wield", "name": "二刀流", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "常時・白兵2種同時装着", "summary": "異なる2つの白兵オルタギアを同時装着可。二刀手技使用時は白兵命中+10・Dmg+5・受け流し+10。" },
+  { "id": "photosynthesis", "name": "太陽光合成", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "天候・屋内外", "summary": "晴天屋外時はPF自然回復量2倍・Dmg+10。曇天・暗所・閉所時はDmg-5。" },
+  { "id": "adversity_burn", "name": "逆境燃焼", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "残PR50%以下または味方劣勢", "summary": "命中・回避・Dmg+10（残PR20%以下で『逆境爆発』となり+20へ進化）。" },
+  { "id": "comrade_spirit", "name": "仲間思い", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "味方残PR50%以下または味方脱落", "summary": "命中・回避・Dmg+10（味方2名脱落時は『逆境爆発』となり+20へ進化）。" },
+  { "id": "tenacity", "name": "勝利の執念", "origin": "personal", "timing": "ON_FATAL", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "場外除くPR0到達時（1試合1回）", "summary": "壊滅ダメージやクラックを受けてもPR1残して踏みとどまる。" },
+  { "id": "hunting", "name": "ハンティング", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "『捕捉』状態の敵への攻撃時", "summary": "命中判定+10。" },
+  { "id": "ashes", "name": "灰燼", "origin": "personal", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "光刃・突き光刃・大光刃発動後", "summary": "射線・着弾範囲の通行可能マスへ2ターン持続の設置トラップ(!!)を生成（発動者は無傷）。" },
+  { "id": "black_blade", "name": "黒刃", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "ヘリオン光刃系攻撃時", "summary": "静粛性の高い漆黒光刃を放ち、奇襲判定+15・命中判定+10（発砲露呈しない）。" },
+  { "id": "sky_reversal", "name": "天地返し", "origin": "personal", "timing": "PASSIVE", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "対空・対高台攻撃時", "summary": "『合体』『アクロバット』『推力機動』『キックアウェイ』中、または高台の敵へ命中+15・Dmg+10。" },
+  { "id": "dual_shot", "name": "デュアルショット", "origin": "personal", "timing": "ACTION", "stackable": false, "pfCost": 0, "pfMode": "weapon", "require": "2目標が各射程内", "summary": "所持2種の射撃オルタギア（または二丁銃）で別目標2体へ同時攻撃（判定・PFは個別消費）。" },
+  { "id": "astro_pitch", "name": "アストロ魔球", "origin": "personal", "timing": "REACTION", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "射撃・投擲へのジャストガード/PFシールド成功時", "summary": "『魔球蓄積』を獲得。次回ノヴァ投擲1回を射程5マス・命中+20・Dmg+20へ強化。" },
+  { "id": "curve_aptitude", "name": "カーブ適性", "origin": "personal", "timing": "ATTACK_MOD", "stackable": true, "pfCost": 20, "pfMode": "add", "require": "攻撃行動時", "summary": "状況に応じた装備スキル効果1種（マルチターゲット・対物貫通・スマッシュ・電磁麻痺弾・煙幕展開等）を任意付与する。" },
+  { "id": "rhetoric", "name": "弁舌", "origin": "personal", "timing": "FREE", "stackable": false, "pfCost": 0, "pfMode": "free", "require": "会話距離4マス以内（1T1回）", "summary": "敵1体と戦術対抗（感情高へ+10 vs 冷静へ+10）。成功で思考誘導＆個人スキル1種を次行動終了まで無効化（同一対象1試合1回）。" },
+  { "id": "spice_bomb", "name": "スパイスボム", "origin": "personal", "timing": "ATTACK_MOD", "stackable": true, "pfCost": 5, "pfMode": "add", "require": "ヘッジホッグ使用時", "summary": "対象マスと周囲1マスへ2T持続の刺激性煙幕(@@)を展開（潜伏+20、煙幕内の敵へ回避・命中-10）。" },
+  { "id": "power_throw", "name": "パワースロー", "origin": "personal", "timing": "ATTACK_MOD", "stackable": true, "pfCost": 8, "pfMode": "fixed", "require": "ノヴァまたは白兵武器投擲時", "summary": "強風・遮蔽ペナ無効で距離3マス（元投擲持ちは4マス）へ投擲（格闘判定）。命中+15・弾速+10相当・Dmg+5。" },
+  { "id": "gale_fist", "name": "疾風正拳突き", "origin": "personal", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 10, "pfMode": "fixed", "require": "射程1マス白兵攻撃時", "summary": "『対物貫通』と『チャージング』（強制移動1～2マス・追従突進・衝撃+10）を同時適用。" },
+  { "id": "blizzard_draw", "name": "雪山流・吹雪", "origin": "personal", "timing": "ATTACK_MOD", "stackable": false, "pfCost": 15, "pfMode": "add", "require": "狼牙装備・攻撃時", "summary": "抜刀居合で『大光刃』相当の遠隔広範囲攻撃（射程3マス・幅3マス・Dmg+15）を発動。" },
+  { "id": "water_mirror", "name": "一心流・水鏡", "origin": "personal", "timing": "ACTION", "stackable": false, "pfCost": 0, "pfMode": "fixed", "require": "非移動での主行動待機", "summary": "次自行動まで迎撃・カウンター+15。未発動で次行動を迎えた場合、PF50消費で距離2移動＋居合斬り（命中+20・Dmg+15）。" },
+  { "id": "thunder_flash", "name": "迅雷", "origin": "personal", "timing": "MOVE", "stackable": false, "pfCost": 20, "pfMode": "add", "require": "移動＋攻撃時", "summary": "移動経路および隣接1マス上の敵全員を同時に斬り裂く範囲白兵攻撃（命中+10・Dmg+10）。" },
+  { "id": "hyper_charge", "name": "ハイパーチャージ", "origin": "personal", "timing": "ACTION", "stackable": false, "pfCost": 0, "pfMode": "free", "require": "主行動枠（非移動）", "summary": "次行動まで回避・ガード-20になる代わりに、次自行動で移動-1制限下で追加PF上限100のOC攻撃を実行。" },
+  { "id": "sol_prominence", "name": "ソル・プロミネンス", "origin": "personal", "timing": "ACTION", "stackable": false, "pfCost": 0, "pfMode": "range", "require": "晴天屋外かつハイパーチャージ完了時", "summary": "味方除外・距離2以内の3×3マスを焼き払う光球攻撃（基本Dmg45＋OC転化＋太陽光合成、遮蔽・壁破壊）。" }
+]
+
+
+===== FILE: db/characters/akira.json =====
+{
+  "id": "akira",
+  "name": "アキラ・バートン",
+  "callName": "アキラ",
+  "active": true,
+  "tags": ["後衛", "参謀"],
+  "stats": { "melee": 52, "ranged": 84, "mobility": 68, "sense": 90, "tactics": 88 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 20 },
+  "gears": ["azure", "glory"],
+  "skills": ["wide_feeler", "data_analysis", "tactical_eye", "curve_aptitude"],
+  "profile": {
+    "visual": "癖のない黒髪にポーカーフェイスの糸目、端正な制服姿",
+    "personality": "感情を出さず客観把握を優先するしっかり者。一矢必中の単発ボルトと鋭い観察眼。",
+    "voice": "一人称「僕」、二人称「君」または呼び捨て。誰に対しても態度が変わらない穏やかな口調。"
+  }
+}
+
+
+===== FILE: db/characters/alonzo.json =====
+{
+  "id": "alonzo",
+  "name": "アロンゾ・クサナギ",
+  "callName": "アロンゾ",
+  "active": true,
+  "tags": ["前衛", "タフネス"],
+  "stats": { "melee": 84, "ranged": 32, "mobility": 72, "sense": 62, "tactics": 68 },
+  "pf": { "pr": 150, "pf": 100, "feeler": 5 },
+  "gears": ["bison", "nova"],
+  "skills": ["ultra_hard_pr", "adversity_burn", "tenacity", "rhetoric", "power_throw"],
+  "profile": {
+    "visual": "赤いスポーツヘアバンド、シャツの前を大きく開けた着崩し",
+    "personality": "欲求に忠実なお調子者。カッコつけしいで不器用なお節介焼き。異常なタフネスと土壇場の機転。",
+    "voice": "一人称「俺」、二人称「お前」「あんた」。普段は威勢が良いがピンチで泣き叫ぶ騒がしい口調。"
+  }
+}
+
+
+===== FILE: db/characters/ansel.json =====
+{
+  "id": "ansel",
+  "name": "アンセル・アルタイル",
+  "callName": "アンセル",
+  "active": true,
+  "tags": ["後衛", "飛行"],
+  "stats": { "melee": 78, "ranged": 86, "mobility": 94, "sense": 88, "tactics": 75 },
+  "pf": { "pr": 80, "pf": 120, "feeler": 20 },
+  "gears": ["vixen", "vulture:3"],
+  "skills": ["wide_feeler", "seamless", "sprint"],
+  "profile": {
+    "visual": "足首までの黒髪に純白ワンピース戦闘服",
+    "personality": "心優しく無垢で献身的。仲間を守るため3機バルチャーの制空掃射で全力戦を行う。",
+    "voice": "一人称「わたし」、二人称「あなた」「～さん」。「～です！」「～します！」と元気よく言い切る敬語口調。"
+  }
+}
+
+
+===== FILE: db/characters/harman.json =====
+{
+  "id": "harman",
+  "name": "ハーマン・モス",
+  "callName": "ハーマン",
+  "active": true,
+  "tags": ["遊撃", "罠"],
+  "stats": { "melee": 78, "ranged": 86, "mobility": 72, "sense": 85, "tactics": 92 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 10 },
+  "gears": ["thunderbolt", "wolf_fang", "nova"],
+  "skills": ["tactical_eye", "battlefield_sense", "peak_flow"],
+  "profile": {
+    "visual": "ガスマスクとタクティカルベストの重装備",
+    "personality": "平時も匍匐やクリアリングを欠かさない戦場パラノイア。罠陣地構築とスコップ白兵戦が得意。",
+    "voice": "一人称「本官」、二人称「貴官」「隊員」。「ラジャー」「クリア」等の緊迫した軍事報告調。"
+  }
+}
+
+
+===== FILE: db/characters/natsu.json =====
+{
+  "id": "natsu",
+  "name": "柏木 ナツ",
+  "callName": "ナツ",
+  "active": true,
+  "tags": ["遊撃", "隠密"],
+  "stats": { "melee": 88, "ranged": 80, "mobility": 88, "sense": 86, "tactics": 84 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 15 },
+  "gears": ["noir", "cobra"],
+  "skills": ["body_strength", "ghost_master", "crack_artisan", "gun_fu"],
+  "profile": {
+    "visual": "青紫長髪に眠たげな菫色瞳",
+    "personality": "ソファと二度寝を愛する省エネ怠け者だが観察眼鋭く危機時は冷徹な暗殺者。",
+    "voice": "一人称「私」、二人称「君」。普段は間延び・戦闘時は感情希薄で淡々とした口調。"
+  }
+}
+
+
+===== FILE: db/characters/rio.json =====
+{
+  "id": "rio",
+  "name": "リオ・アーモンド",
+  "callName": "リオ",
+  "active": true,
+  "tags": ["遊撃", "エース"],
+  "stats": { "melee": 78, "ranged": 88, "mobility": 86, "sense": 74, "tactics": 76 },
+  "pf": { "pr": 100, "pf": 120, "feeler": 10 },
+  "gears": ["hellion", "thunderbolt"],
+  "skills": ["pf_cycle", "seamless", "run_and_gun", "hyper_charge"],
+  "profile": {
+    "visual": "黄金長髪にサファイア碧眼、白と青のタイトなサイバードレス",
+    "personality": "自らを選ばれた器と信じる完璧主義の勝ち気。曲芸射撃と高出力プラズマで中距離を制圧。",
+    "voice": "一人称「私」、二人称「君」または呼び捨て。「～わね」「～よ」とキッパリ語る勝ち気な女性口調。"
+  }
+}
