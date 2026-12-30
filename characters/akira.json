@@ -1,0 +1,16 @@
+{
+  "id": "akira",
+  "name": "アキラ・バートン",
+  "callName": "アキラ",
+  "active": true,
+  "tags": ["後衛", "参謀"],
+  "stats": { "melee": 52, "ranged": 84, "mobility": 68, "sense": 90, "tactics": 88 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 20 },
+  "gears": ["azure", "glory"],
+  "skills": ["wide_feeler", "data_analysis", "tactical_eye", "curve_aptitude"],
+  "profile": {
+    "visual": "癖のない黒髪にポーカーフェイスの糸目、端正な制服姿",
+    "personality": "感情を出さず客観把握を優先するしっかり者。一矢必中の単発ボルトと鋭い観察眼。",
+    "voice": "一人称「僕」、二人称「君」または呼び捨て。誰に対しても態度が変わらない穏やかな口調。"
+  }
+}
