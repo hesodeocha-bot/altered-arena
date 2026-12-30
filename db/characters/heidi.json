@@ -1,0 +1,16 @@
+{
+  "id": "heidi",
+  "name": "ハイジ・レヴェナンス",
+  "callName": "ハイジ",
+  "active": true,
+  "tags": ["重装", "前衛"],
+  "stats": { "melee": 92, "ranged": 68, "mobility": 72, "sense": 65, "tactics": 66 },
+  "pf": { "pr": 150, "pf": 120, "feeler": 15 },
+  "gears": ["crocodile", "glory:2"],
+  "skills": ["ultra_hard_pr", "super_strength", "body_strength", "pf_superconduct", "dual_shot"],
+  "profile": {
+    "visual": "スリット深い修道女服にコンバットパンツと鉄ロザリオ",
+    "personality": "粗暴短気だが東洋仏教に傾倒し悪態混じりで説法する不良シスター。過剰出力でグローリーさえ炸裂弾化する規格外怪力。",
+    "voice": "一人称「アタシ」、二人称「テメエ」「施主」。低くしゃがれたドスの利いた口調で激昂時は念仏や仏教用語を罵倒に混ぜる。"
+  }
+}
