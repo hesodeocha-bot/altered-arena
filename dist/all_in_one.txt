@@ -1,6 +1,6 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T14:49:20.127Z
-Files: 42
+Generated: 2026-12-30T14:50:02.480Z
+Files: 44
 
 ===== FILE: index.html =====
 <!DOCTYPE html>
@@ -2304,6 +2304,44 @@ body {
     "visual": "青紫長髪に眠たげな菫色瞳",
     "personality": "ソファと二度寝を愛する省エネ怠け者だが観察眼鋭く危機時は冷徹な暗殺者。",
     "voice": "一人称「私」、二人称「君」。普段は間延び・戦闘時は感情希薄で淡々とした口調。"
+  }
+}
+
+
+===== FILE: db/characters/neon.json =====
+{
+  "id": "neon",
+  "name": "ウヅキ・ネオン",
+  "callName": "ネオン",
+  "active": true,
+  "tags": ["遊撃", "高機動"],
+  "stats": { "melee": 82, "ranged": 78, "mobility": 93, "sense": 91, "tactics": 72 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 15 },
+  "gears": ["vixen", "glory"],
+  "skills": ["wide_feeler", "crack_artisan", "sprint", "hunting"],
+  "profile": {
+    "visual": "銀白ボブに兎耳とバニースーツ風ドレス・ピンヒール",
+    "personality": "刹那的・退廃的な皮肉屋だが極度の寂しがり屋で喝采を渇望。兎耳集音把握と電撃弾からのクラック貫通。",
+    "voice": "一人称「ネオン」、二人称「キミ」。甘ったるい猫なで声で相手をからかい挑発する口調。"
+  }
+}
+
+
+===== FILE: db/characters/raido.json =====
+{
+  "id": "raido",
+  "name": "ライドウ・マスジマ〔ブライトスパーク〕",
+  "callName": "ライドウ",
+  "active": true,
+  "tags": ["前衛", "支援"],
+  "stats": { "melee": 82, "ranged": 80, "mobility": 82, "sense": 82, "tactics": 74 },
+  "pf": { "pr": 120, "pf": 100, "feeler": 15 },
+  "gears": ["alabaster", "glory"],
+  "skills": ["wide_feeler", "curve_aptitude", "tenacity", "comrade_spirit"],
+  "profile": {
+    "visual": "赤銀フルフェイスマスクと強化スーツ",
+    "personality": "素顔は臆病な重度ナードだが仮面装着時は憧れの正義のヒーローを演じる。恐怖由来の過敏な警戒眼と爆発反力パンチ。",
+    "voice": "一人称「僕」、二人称「君」「～さん」。素顔時は小声・仮面時は凛々しく堂々としたヒーロー口調。"
   }
 }
 

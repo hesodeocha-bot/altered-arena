@@ -112,6 +112,20 @@
     "active": true
   },
   {
+    "id": "neon",
+    "file": "neon.json",
+    "name": "ウヅキ・ネオン",
+    "callName": "ネオン",
+    "active": true
+  },
+  {
+    "id": "raido",
+    "file": "raido.json",
+    "name": "ライドウ・マスジマ〔ブライトスパーク〕",
+    "callName": "ライドウ",
+    "active": true
+  },
+  {
     "id": "red",
     "file": "red.json",
     "name": "レッド・アンタレス",
