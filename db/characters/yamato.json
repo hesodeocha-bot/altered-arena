@@ -1,0 +1,16 @@
+{
+  "id": "yamato",
+  "name": "久瀬 大和",
+  "callName": "大和",
+  "active": true,
+  "tags": ["前衛", "二刀"],
+  "stats": { "melee": 97, "ranged": 50, "mobility": 88, "sense": 80, "tactics": 85 },
+  "pf": { "pr": 120, "pf": 120, "feeler": 15 },
+  "gears": ["wolf_fang", "vixen"],
+  "skills": ["body_strength", "pf_superconduct", "dual_wield", "power_throw"],
+  "profile": {
+    "visual": "黒髪束ね髪に濃紺羽織と地下足袋ブーツ",
+    "personality": "礼節重んじる兄貴分の武人肌だがことわざを必ず微妙に間違える思い込み癖。長柄二刀流とPF反力歩法。元星将リーダー。",
+    "voice": "一人称「某」、二人称「主殿」「貴殿」。重厚で落ち着き払ったバリトン口調。"
+  }
+}
