@@ -1,0 +1,16 @@
+{
+  "id": "rintaro",
+  "name": "リンタロウ・ネオ",
+  "callName": "リンタロウ",
+  "active": true,
+  "tags": ["前衛", "格闘"],
+  "stats": { "melee": 87, "ranged": 35, "mobility": 88, "sense": 70, "tactics": 62 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 10 },
+  "gears": ["alabaster", "motor_gale"],
+  "skills": ["body_strength", "pf_superconduct", "inner_burst", "tenacity", "gale_fist"],
+  "profile": {
+    "visual": "重い暗褐色おかっぱ頭に道着風トップス",
+    "personality": "馬鹿真面目で謙虚な空手少年。奇策や不意打ちを嫌い座学が大の苦手。直線的な突きで距離を詰める柔軟格闘。",
+    "voice": "一人称「自分」、二人称「～さん」。「押忍」「～ッス」の体育会系後輩口調。"
+  }
+}
