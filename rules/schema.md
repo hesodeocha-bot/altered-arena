@@ -20,7 +20,7 @@
 ## 構造テンプレート
 ```json
 {
-  "date": "20260416",
+  "date": "YYYYMMDD",
   "dbVersion": "2.0.0",
   "arena": {
     "id": "old_city",
