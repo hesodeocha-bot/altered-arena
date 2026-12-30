@@ -1,5 +1,6 @@
 (function () {
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const stripMd = s => String(s ?? "").replace(/\*\*/g, "");
+  const esc = s => stripMd(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
   const TIMING_JP = {
     ALL: "すべて",
@@ -137,12 +138,19 @@
     if (un && CURRENT_UNITS[un]) {
       const u = CURRENT_UNITS[un];
       const master = u.charId ? DB.charById[u.charId] : null;
-      const note = master?.profile?.personality ? `<div class="db-meta" style="margin-top:4px">${esc(master.profile.personality)}</div>` : "";
+      const statsPills = master
+        ? `<span class="pop-pill">格闘 ${master.stats.melee}</span><span class="pop-pill">射撃 ${master.stats.ranged}</span><span class="pop-pill">機動 ${master.stats.mobility}</span><span class="pop-pill">感覚 ${master.stats.sense}</span><span class="pop-pill">戦術 ${master.stats.tactics}</span>`
+        : String(u.stats || "").split(/\s+/).filter(Boolean).map(p => `<span class="pop-pill">${esc(p)}</span>`).join("");
+      const note = master?.profile?.personality ? `<div class="pop-note">${esc(master.profile.personality)}</div>` : "";
       popup.innerHTML = `<div class="popup-title">[${esc(u.id)}] ${esc(u.name)}</div>
-        <div class="db-meta">プロテクション:${u.pr} ／ 活性PF:${u.pf} ／ フィーラー:${u.feeler ?? "-"}</div>
-        <div class="db-meta">${esc(u.stats || "")}</div>
-        <div>装備：${esc(u.gear || "")}</div>
-        <div class="db-meta">個人スキル：${esc(u.skills || u.personal || "")}</div>${note}`;
+        <div class="pop-pf-grid">
+          <div class="pop-pf-cell"><span class="pop-pf-lbl">プロテクション</span><span class="pop-pf-val">${u.pr}</span></div>
+          <div class="pop-pf-cell"><span class="pop-pf-lbl">活性PF</span><span class="pop-pf-val">${u.pf}</span></div>
+          <div class="pop-pf-cell"><span class="pop-pf-lbl">フィーラー</span><span class="pop-pf-val">${u.feeler ?? "-"}</span></div>
+        </div>
+        <div class="pop-pills">${statsPills}</div>
+        <div class="pop-row"><span class="pop-lbl">装備</span>${esc(u.gear || "")}</div>
+        <div class="pop-row"><span class="pop-lbl">スキル</span>${esc(u.skills || u.personal || "")}</div>${note}`;
     } else if (sk && DB.skillByName[sk]) {
       const d = DB.skillByName[sk];
       const tJp = TIMING_JP[d.timing] || d.timing;
@@ -292,10 +300,15 @@
       "\n" + DB.schemaMd.trim()
     ].join("\n\n");
 
+    const rawA = ($("teamAName").value || "").trim();
+    const rawB = ($("teamBName").value || "").trim();
+    const autoA = !rawA || rawA === "スクワッドA";
+    const autoB = !rawB || rawB === "スクワッドB";
+
     const cardObj = {
       dbVersion: DB.version.version,
-      teamA: { name: $("teamAName").value || "スクワッドA", members: PICK_A.map(id => DB.charById[id]) },
-      teamB: { name: $("teamBName").value || "スクワッドB", members: PICK_B.map(id => DB.charById[id]) },
+      teamA: { name: autoA ? "AUTO（メンバー構成に合うカタカナ12文字程度のオリジナル名を即興命名）" : rawA, members: PICK_A.map(id => DB.charById[id]) },
+      teamB: { name: autoB ? "AUTO（メンバー構成に合うカタカナ12文字程度のオリジナル名を即興命名）" : rawB, members: PICK_B.map(id => DB.charById[id]) },
       arenaChoice: aVal === "RANDOM" ? "下記から1つランダム選出" : aVal,
       memo: $("matchMemo").value || ""
     };
@@ -464,7 +477,7 @@
   function renderQuoteBlock(arr, uByName) {
     if (!Array.isArray(arr) || !arr.length) return "";
     return `<div class="quote-block">${arr.map(q => {
-      const raw = String(q || "").trim();
+      const raw = stripMd(q).trim();
       const m = raw.match(/^([^「『]+?)\s*(「[\s\S]*」|『[\s\S]*』)$/);
       if (m) {
         const sp = m[1].trim();
@@ -481,12 +494,12 @@
     }).join("")}</div>`;
   }
 
-function parseEventHtml(ev) {
-    const txt = String(ev.text || "");
+  function parseEventHtml(ev) {
+    const txt = stripMd(ev.text || "");
     if (/PROTECTION DEPLETED|BOUNDARY VIOLATION/i.test(txt) || ev.type === "down") {
       return `<div class="sys-voice">${esc(txt)}</div>`;
     }
-    const rawTy = ev.under ? "under" : (/^クラック成否判定/.test(txt) ? "crack" : (ev.type || "act"));
+    const rawTy = ev.under ? "under" : (/^クラック(?:成否)?判定/.test(txt) ? "crack" : (ev.type || "act"));
     const lines = txt.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     const head = lines[0] || "";
     const body = lines.slice(1);
