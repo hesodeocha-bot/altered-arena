@@ -1,0 +1,16 @@
+{
+  "id": "kokuma",
+  "name": "告真",
+  "callName": "告真",
+  "active": true,
+  "tags": ["遊撃", "罠"],
+  "stats": { "melee": 84, "ranged": 60, "mobility": 82, "sense": 82, "tactics": 90 },
+  "pf": { "pr": 80, "pf": 80, "feeler": 10 },
+  "gears": ["hustler", "noir"],
+  "skills": ["tactical_eye", "ghost_master", "crack_artisan", "rhetoric"],
+  "profile": {
+    "visual": "感情の光がない丸く冷たい瞳、猫背で長い手足",
+    "personality": "共感性が欠如した冷酷残忍なダーティー戦術家。強者の誇りが絶望に変わる瞬間を好み、心理を弄び罠にハメる。",
+    "voice": "一人称「オレ」、二人称「君」「～ちゃん」。「～かな」「～みたいな？」の曖昧で無感情な口調。"
+  }
+}
