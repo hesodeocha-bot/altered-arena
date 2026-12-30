@@ -1,0 +1,16 @@
+{
+  "id": "harman",
+  "name": "ハーマン・モス",
+  "callName": "ハーマン",
+  "active": true,
+  "tags": ["遊撃", "罠"],
+  "stats": { "melee": 78, "ranged": 86, "mobility": 72, "sense": 85, "tactics": 92 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 10 },
+  "gears": ["thunderbolt", "wolf_fang", "nova"],
+  "skills": ["tactical_eye", "battlefield_sense", "peak_flow"],
+  "profile": {
+    "visual": "ガスマスクとタクティカルベストの重装備",
+    "personality": "平時も匍匐やクリアリングを欠かさない戦場パラノイア。罠陣地構築とスコップ白兵戦が得意。",
+    "voice": "一人称「本官」、二人称「貴官」「隊員」。「ラジャー」「クリア」等の緊迫した軍事報告調。"
+  }
+}
