@@ -1,0 +1,16 @@
+{
+  "id": "shany",
+  "name": "シャニー・ブレイザー",
+  "callName": "シャニー",
+  "active": true,
+  "tags": ["前衛", "高機動"],
+  "stats": { "melee": 86, "ranged": 45, "mobility": 92, "sense": 66, "tactics": 64 },
+  "pf": { "pr": 100, "pf": 120, "feeler": 10 },
+  "gears": ["motor_gale", "crocodile"],
+  "skills": ["pf_superconduct", "sprint", "adversity_burn", "peak_flow"],
+  "profile": {
+    "visual": "オレンジのショートボブに派手なマフラーとゴーグル",
+    "personality": "天真爛漫で正義感の塊なヒーロー気質。挫折を知らない純粋な天才肌で壁天井を走る三次元アクロバット。",
+    "voice": "一人称「ボク」、二人称「キミ」。元気で少し生意気な少年風口調。"
+  }
+}
