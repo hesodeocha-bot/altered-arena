@@ -1,10 +1,33 @@
 (function () {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
+  const TIMING_JP = {
+    ALL: "すべて",
+    PASSIVE: "常時",
+    PRE_TURN: "ターン開始",
+    FREE: "予備",
+    MOVE: "移動",
+    ACTION: "主行動",
+    ATTACK_MOD: "攻撃時",
+    ON_HIT: "命中時",
+    REACTION: "被弾時",
+    ON_FATAL: "致命時"
+  };
+
+  const ORIGIN_JP = { common: "共通", gear: "装備", personal: "個人" };
+
+  function fmtPfLabel(s) {
+    if (s.pfMode === "free" || s.pfCost === 0 && s.pfMode !== "weapon" && s.pfMode !== "range") return "消費PF 0";
+    if (s.pfMode === "add") return `武器PF +${s.pfCost}`;
+    if (s.pfMode === "range") return `追加PF ${s.pfCost}～`;
+    if (s.pfMode === "weapon") return "使用武器PF";
+    return `消費PF ${s.pfCost}`;
+  }
+
   const DB = {
     version: null, tags: [], arenas: [], gears: [], skills: [], states: [], characters: [], matches: [],
     coreMd: "", schemaMd: "",
-    tagById: {}, gearById: {}, skillById: {}, skillByName: {}, stateByName: {}, charById: {}
+    tagById: {}, gearById: {}, gearByName: {}, skillById: {}, skillByName: {}, stateByName: {}, charById: {}
   };
 
   let CURRENT_MATCH = null;
@@ -55,13 +78,12 @@
       DB.coreMd = coreMd;
       DB.schemaMd = schemaMd;
 
-      const chars = await Promise.all(
+      DB.characters = await Promise.all(
         charIdx.filter(c => c.active !== false).map(c => fetchJson(`./db/characters/${c.file}`))
       );
-      DB.characters = chars;
 
       DB.tags.forEach(t => DB.tagById[t.id] = t);
-      DB.gears.forEach(g => DB.gearById[g.id] = g);
+      DB.gears.forEach(g => { DB.gearById[g.id] = g; DB.gearByName[g.name] = g; });
       DB.skills.forEach(s => { DB.skillById[s.id] = s; DB.skillByName[s.name] = s; });
       DB.states.forEach(st => DB.stateByName[st.name] = st);
       DB.characters.forEach(c => DB.charById[c.id] = c);
@@ -77,7 +99,7 @@
       renderReplay();
     } catch (e) {
       const box = $("loadError");
-      box.textContent = "DB読込エラー: " + e.message + "（GitHub Pagesまたはローカルサーバー経由で開いてください）";
+      box.textContent = "DB読込エラー: " + e.message;
       box.classList.remove("hidden");
     }
   }
@@ -86,38 +108,62 @@
     const s = esc(raw);
     if (!TOKEN_RE) return s;
     return s.replace(TOKEN_RE, m => {
-      if (DB.skillByName[m]) return `<span class="tip" data-skill="${esc(m)}">${esc(m)}</span>`;
-      if (DB.stateByName[m]) return `<span class="tip-state" data-state="${esc(m)}">${esc(m)}</span>`;
+      if (DB.skillByName[m]) return `<span class="tip" tabindex="0" data-skill="${esc(m)}">${esc(m)}</span>`;
+      if (DB.stateByName[m]) return `<span class="tip-state" tabindex="0" data-state="${esc(m)}">${esc(m)}</span>`;
       return m;
     });
   }
+
+  const skillChip = id => {
+    const s = DB.skillById[id];
+    if (!s) return esc(id);
+    return `<span class="tip" tabindex="0" data-skill="${esc(s.name)}">${esc(s.name)}</span>`;
+  };
+  const gearChip = raw => {
+    const [id, cnt] = String(raw).split(":");
+    const g = DB.gearById[id];
+    if (!g) return esc(raw);
+    return `<span class="tip-gear" tabindex="0" data-gear="${esc(id)}">${esc(g.name)}${cnt ? "×" + esc(cnt) : ""}</span>`;
+  };
 
   // Popup
   const popup = $("infoPopup");
   function showPopup(el, x, y) {
     const sk = el.dataset.skill;
     const st = el.dataset.state;
+    const gr = el.dataset.gear;
     if (sk && DB.skillByName[sk]) {
       const d = DB.skillByName[sk];
-      popup.innerHTML = `<div class="popup-title">${esc(d.name)} [${esc(d.timing)}${d.stackable ? " / 重複可" : ""}]</div><div>PF: ${esc(d.pfCost)} (${esc(d.pfMode)}) / ${esc(d.require)}</div><div style="margin-top:4px">${esc(d.summary)}</div>`;
+      const tJp = TIMING_JP[d.timing] || d.timing;
+      const altJp = d.altTiming ? ` / ${TIMING_JP[d.altTiming] || d.altTiming}` : "";
+      popup.innerHTML = `<div class="popup-title">${esc(d.name)}</div>
+        <div class="db-meta">${esc(ORIGIN_JP[d.origin] || d.origin)} ／ ${esc(tJp + altJp)} ／ ${esc(fmtPfLabel(d))} ／ ${d.stackable ? "重複可" : "排他"}</div>
+        <div class="db-meta">条件：${esc(d.require)}</div>
+        <div>${esc(d.summary)}</div>`;
     } else if (st && DB.stateByName[st]) {
       const d = DB.stateByName[st];
       popup.innerHTML = `<div class="popup-title">状態：${esc(d.name)}</div><div>${esc(d.desc)}</div>`;
+    } else if (gr && DB.gearById[gr]) {
+      const g = DB.gearById[gr];
+      popup.innerHTML = `<div class="popup-title">${esc(g.name)}（${g.category === "melee" ? "白兵" : "射撃"}）</div>
+        <div class="db-meta">威力:${g.dmg} ／ 射程:${g.range} ／ 弾速:${g.speed} ／ ガード:${g.guard} ／ 消費PF:${g.pfCost}</div>
+        <div class="db-meta">スキル：${(g.skills || []).map(id => esc(DB.skillById[id]?.name || id)).join(", ")}</div>
+        <div>${esc(g.desc)}</div>`;
     } else return;
     popup.classList.remove("hidden");
     const r = popup.getBoundingClientRect();
-    popup.style.left = Math.min(window.innerWidth - r.width - 10, Math.max(10, x + 10)) + "px";
+    popup.style.left = Math.min(window.innerWidth - r.width - 10, Math.max(10, x + 12)) + "px";
     popup.style.top = Math.min(window.innerHeight - r.height - 10, Math.max(10, y + 12)) + "px";
   }
   document.addEventListener("mouseover", e => {
-    const t = e.target.closest("[data-skill],[data-state]");
+    const t = e.target.closest("[data-skill],[data-state],[data-gear]");
     if (t) showPopup(t, e.clientX, e.clientY);
   });
   document.addEventListener("mouseout", e => {
-    if (e.target.closest("[data-skill],[data-state]")) popup.classList.add("hidden");
+    if (e.target.closest("[data-skill],[data-state],[data-gear]")) popup.classList.add("hidden");
   });
   document.addEventListener("click", e => {
-    const t = e.target.closest("[data-skill],[data-state]");
+    const t = e.target.closest("[data-skill],[data-state],[data-gear]");
     if (t) showPopup(t, e.clientX, e.clientY);
     else popup.classList.add("hidden");
   });
@@ -263,7 +309,7 @@
       $("copyStatus").textContent = `✓ ${label} をコピーしました（${text.length.toLocaleString()}文字）`;
     } catch {
       $("promptPreview").select();
-      $("copyStatus").textContent = `自動コピー不可のため下の欄へ出力しました。全選択してコピーしてください（${text.length.toLocaleString()}文字）`;
+      $("copyStatus").textContent = `下の欄からコピーしてください（${text.length.toLocaleString()}文字）`;
     }
   }
 
@@ -292,44 +338,56 @@
     const box = $("dbContainer");
     if (ACTIVE_DB_TAB === "skills") {
       const timings = ["ALL", "PASSIVE", "PRE_TURN", "FREE", "MOVE", "ACTION", "ATTACK_MOD", "ON_HIT", "REACTION", "ON_FATAL"];
-      f.innerHTML = timings.map(t => `<button class="sub-tab ${SKILL_FILTER === t ? "active" : ""}" data-t="${t}">${t}</button>`).join("");
+      f.innerHTML = timings.map(t => `<button class="sub-tab ${SKILL_FILTER === t ? "active" : ""}" data-t="${t}">${esc(TIMING_JP[t])}</button>`).join("");
       f.querySelectorAll("button").forEach(b => b.onclick = () => { SKILL_FILTER = b.dataset.t; renderDb(); });
       const list = SKILL_FILTER === "ALL" ? DB.skills : DB.skills.filter(s => s.timing === SKILL_FILTER || s.altTiming === SKILL_FILTER);
-      box.innerHTML = list.map(s => `<div class="db-card">
-        <div class="db-card-head"><span class="db-name">${esc(s.name)}</span><span class="badge t-${esc(s.timing)}">${esc(s.timing)}</span></div>
-        <div class="db-meta">${esc(s.origin)} / PF:${esc(s.pfCost)} (${esc(s.pfMode)}) / ${s.stackable ? "重複可" : "排他"}</div>
-        <div class="db-meta">条件：${esc(s.require)}</div>
-        <div>${esc(s.summary)}</div>
-      </div>`).join("");
+      box.innerHTML = list.map(s => {
+        const tJp = TIMING_JP[s.timing] || s.timing;
+        const altJp = s.altTiming ? ` / ${TIMING_JP[s.altTiming] || s.altTiming}` : "";
+        return `<div class="db-card">
+          <div class="db-card-head"><span class="db-name">${esc(s.name)}</span><span class="badge t-${esc(s.timing)}">${esc(tJp + altJp)}</span></div>
+          <div class="db-meta">${esc(ORIGIN_JP[s.origin] || s.origin)} ／ ${esc(fmtPfLabel(s))} ／ ${s.stackable ? "重複可" : "排他"}</div>
+          <div class="db-meta">条件：${esc(s.require)}</div>
+          <div>${esc(s.summary)}</div>
+        </div>`;
+      }).join("");
     } else if (ACTIVE_DB_TAB === "gears") {
       f.innerHTML = "";
       box.innerHTML = DB.gears.map(g => `<div class="db-card">
-        <div class="db-card-head"><span class="db-name">${esc(g.name)}</span><span class="badge">${esc(g.category.toUpperCase())}</span></div>
+        <div class="db-card-head"><span class="db-name">${esc(g.name)}</span><span class="badge">${g.category === "melee" ? "白兵" : "射撃"}</span></div>
         <div class="stat-mini">
-          <span class="stat-pill">Dmg ${g.dmg}</span><span class="stat-pill">射程 ${g.range}</span>
-          <span class="stat-pill">弾速 ${g.speed}</span><span class="stat-pill">Guard ${g.guard}</span>
-          <span class="stat-pill">PF ${g.pfCost}</span>${g.movePen ? `<span class="stat-pill">移動ペナ ${g.movePen}</span>` : ""}
+          <span class="stat-pill">威力 ${g.dmg}</span><span class="stat-pill">射程 ${g.range}</span>
+          <span class="stat-pill">弾速 ${g.speed}</span><span class="stat-pill">ガード ${g.guard}</span>
+          <span class="stat-pill">消費PF ${g.pfCost}</span>${g.movePen ? `<span class="stat-pill">移動ペナ ${g.movePen}</span>` : ""}
         </div>
-        <div class="db-meta">スキル：${(g.skills || []).map(id => esc(DB.skillById[id]?.name || id)).join(", ")}</div>
+        <div class="db-meta">スキル：${(g.skills || []).map(skillChip).join("、")}</div>
         <div>${esc(g.desc)}</div>
       </div>`).join("");
     } else if (ACTIVE_DB_TAB === "characters") {
       f.innerHTML = "";
       box.innerHTML = DB.characters.map(c => `<div class="db-card">
-        <div class="db-card-head"><span class="db-name">${esc(c.name)}</span><span class="badge">${esc((c.tags || []).join("/"))}</span></div>
-        <div class="stat-mini">
-          <span class="stat-pill">PR ${c.pf.pr}</span><span class="stat-pill">PF ${c.pf.pf}</span><span class="stat-pill">F ${c.pf.feeler}</span>
+        <div class="db-card-head"><span class="db-name">${esc(c.name)}</span><span class="badge">${esc((c.tags || []).join(" / "))}</span></div>
+        <div class="stat-table">
+          <div class="stat-cell"><span class="stat-cell-lbl">プロテクション</span><span class="stat-cell-val">${c.pf.pr}</span></div>
+          <div class="stat-cell"><span class="stat-cell-lbl">活性PF</span><span class="stat-cell-val">${c.pf.pf}</span></div>
+          <div class="stat-cell"><span class="stat-cell-lbl">フィーラー</span><span class="stat-cell-val">${c.pf.feeler}</span></div>
         </div>
-        <div class="db-meta">格${c.stats.melee} 射${c.stats.ranged} 機${c.stats.mobility} 感${c.stats.sense} 戦${c.stats.tactics}</div>
-        <div class="db-meta">ギア：${(c.gears || []).map(g => { const [id, n] = String(g).split(":"); return esc((DB.gearById[id]?.name || id) + (n ? "×" + n : "")); }).join(", ")}</div>
-        <div class="db-meta">スキル：${(c.skills || []).map(s => esc(DB.skillById[s]?.name || s)).join(", ")}</div>
+        <div class="stat-mini">
+          <span class="stat-pill">格闘 ${c.stats.melee}</span>
+          <span class="stat-pill">射撃 ${c.stats.ranged}</span>
+          <span class="stat-pill">機動 ${c.stats.mobility}</span>
+          <span class="stat-pill">感覚 ${c.stats.sense}</span>
+          <span class="stat-pill">戦術 ${c.stats.tactics}</span>
+        </div>
+        <div class="db-meta">装備：${(c.gears || []).map(gearChip).join("、")}</div>
+        <div class="db-meta">スキル：${(c.skills || []).map(skillChip).join("、")}</div>
       </div>`).join("");
     } else if (ACTIVE_DB_TAB === "arenas") {
       f.innerHTML = "";
       box.innerHTML = DB.arenas.map(a => `<div class="db-card">
-        <div class="db-card-head"><span class="db-name">${esc(a.name)}</span><span class="badge">${a.gimmick ? "GIMMICK" : "STANDARD"}</span></div>
+        <div class="db-card-head"><span class="db-name">${esc(a.name)}</span><span class="badge">${a.gimmick ? "ギミック有" : "通常"}</span></div>
         <div class="stat-mini">${(a.tags || []).map(t => `<span class="stat-pill">${esc(DB.tagById[t]?.name || t)}</span>`).join("")}</div>
-        ${a.gimmick ? `<div class="db-meta">ギミック：${esc(a.gimmick.name)} (${esc(a.gimmick.cycle)}) / 通過：${a.gimmick.pass.map(p => `${p.stat}≥${p.min}`).join(" or ")}</div>` : ""}
+        ${a.gimmick ? `<div class="db-meta">ギミック：${esc(a.gimmick.name)}（${a.gimmick.cycle === "even" ? "偶数ターン" : "毎ターン"}） ／ 回避条件：${a.gimmick.pass.map(p => `${({ sense: "感覚", mobility: "機動", tactics: "戦術", feeler: "フィーラー" }[p.stat] || p.stat)}${p.min}以上`).join(" または ")}</div>` : ""}
         <div>${esc(a.desc)}</div>
       </div>`).join("");
     } else {
@@ -341,9 +399,9 @@
     }
   }
 
-  // Replay Renderer
+  // Replay Helpers
   const coordXY = c => {
-    const m = String(c).match(/^([A-H])([1-8])$/);
+    const m = String(c).trim().match(/^([A-H])([1-8])$/);
     return m ? ["ABCDEFGH".indexOf(m[1]) * 100 + 50, (Number(m[2]) - 1) * 100 + 50] : null;
   };
   const cellCls = t => ({ "..": "t-plain", "##": "t-wall", "^^": "t-high", "~~": "t-gimmick", "XX": "t-out", "@@": "t-smoke", "!!": "t-trap" }[t] || "t-plain");
@@ -351,75 +409,245 @@
   function applyOverlays(grid, overlays) {
     Object.entries(overlays || {}).forEach(([k, v]) => {
       if (/^[A-H][1-8]$/.test(k) && typeof v === "string") {
-        // 形式A: { "D2": "!!" }
         const cm = k.match(/^([A-H])([1-8])$/);
         grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = v;
       } else if (Array.isArray(v)) {
-        // 形式B: { "!!": ["D2", "E2"] }
         v.forEach(c => {
           const cm = String(c).match(/^([A-H])([1-8])$/);
           if (cm) grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = k;
         });
       } else if (typeof v === "string" && /^[A-H][1-8]$/.test(v)) {
-        // 形式C: { "!!": "D2" }
         const cm = v.match(/^([A-H])([1-8])$/);
         grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = k;
       }
     });
   }
 
+  function renderMoveSvg(moves) {
+    if (!moves || !moves.length) return "";
+    const lines = moves.map(mv => {
+      const pts = (mv.path || []).map(coordXY).filter(Boolean);
+      if (pts.length < 2) return "";
+      const last = pts[pts.length - 1];
+      const prev = pts[pts.length - 2];
+      const dx = last[0] - prev[0];
+      const dy = last[1] - prev[1];
+      const len = Math.hypot(dx, dy);
+      if (len > 40) {
+        pts[pts.length - 1] = [Math.round(last[0] - (dx / len) * 28), Math.round(last[1] - (dy / len) * 28)];
+      }
+      const isA = String(mv.id).startsWith("A");
+      const color = isA ? "#334155" : "#c05621";
+      const marker = isA ? "arrow-a" : "arrow-b";
+      return `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="5.5" stroke-opacity="0.85" stroke-dasharray="12 6" marker-end="url(#${marker})" />`;
+    }).join("");
+    return `<svg class="path-svg" viewBox="0 0 800 800" preserveAspectRatio="none">
+      <defs>
+        <marker id="arrow-a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker>
+        <marker id="arrow-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c05621"/></marker>
+      </defs>
+      ${lines}
+    </svg>`;
+  }
+
+  function renderQuoteBlock(arr, uByName) {
+    if (!Array.isArray(arr) || !arr.length) return "";
+    return `<div class="quote-block">${arr.map(q => {
+      const raw = String(q || "").trim();
+      const m = raw.match(/^([^「『]+?)\s*(「[\s\S]*」|『[\s\S]*』)$/);
+      if (m) {
+        const sp = m[1].trim();
+        const body = m[2].trim();
+        const u = uByName[sp];
+        const sideCls = u ? (u.side === "A" ? "side-a" : "side-b") : "";
+        return `<div class="quote-bubble-row">
+          <div class="quote-speaker-badge ${sideCls}">${esc(sp)}</div>
+          <div class="quote-bubble ${sideCls}">${esc(body)}</div>
+        </div>`;
+      }
+      return `<div class="quote-bubble-row"><div class="quote-bubble">${esc(raw)}</div></div>`;
+    }).join("")}</div>`;
+  }
+
+  function parseEventHtml(ev) {
+    const rawTy = ev.under ? "under" : (ev.type || "act");
+    if (rawTy === "down") return `<div class="sys-voice">${esc(ev.text || "")}</div>`;
+    const lines = String(ev.text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const head = lines[0] || "";
+    const body = lines.slice(1);
+    const lblMap = { move: "MOVE", hit: "HIT", miss: "MISS", state: "STATE", act: "ACT", action: "ACT", prep: "PREP", scan: "SCAN", env: "ENV", ambush: "AMBUSH", guard: "GUARD", intercept: "INTERCEPT", counter: "COUNTER", crack: "CRACK", under: "UNDER" };
+    const badgeLbl = lblMap[rawTy] || rawTy.toUpperCase();
+
+    const details = body.map((line, i) => {
+      const isLast = i === body.length - 1;
+      if (!isLast && /【[^】]+】/.test(line)) {
+        const pm = line.match(/^([\s\S]*?)\s*[｜|]\s*([\s\S]+)$/);
+        const core = (pm ? pm[1] : line).trim();
+        const apply = pm ? pm[2].trim() : "";
+        const coreHtml = fmtText(core).replace(/【([^】]+)】/g, (_, v) => `<span class="judge-val">${esc(v)}</span>`);
+        const applyHtml = apply ? `<span class="judge-apply"><span class="apply-lbl">適用</span>${apply.split(/[・,、]/).map(x => x.trim()).filter(Boolean).map(p => `<span class="apply-chip">${fmtText(p)}</span>`).join("")}</span>` : "";
+        return `<div class="ev-line-judge"><span class="judge-core">${coreHtml}</span>${applyHtml}</div>`;
+      }
+      if (isLast && !/^【/.test(line)) {
+        return `<div class="ev-line-res">${fmtText(line.replace(/^結果[\s：:]+/, ""))}</div>`;
+      }
+      return `<div>${fmtText(line)}</div>`;
+    }).join("");
+
+    return `<div class="ev-row type-${esc(rawTy)}">
+      <div class="ev-head">
+        <span class="ev-badge ${esc(rawTy)}">${esc(badgeLbl)}</span>
+        <span class="ev-title">${fmtText(head)}</span>
+        ${ev.pf ? `<span class="pf-chip">${esc(ev.pf)}</span>` : ""}
+      </div>
+      ${details ? `<div class="ev-details">${details}</div>` : ""}
+    </div>`;
+  }
+
+  function renderRoster(team, side) {
+    return `<div class="roster-col ${side}">
+      <div class="roster-title">${esc(team.name)} 編成一覧</div>
+      ${(team.roster || []).map(u => `<div class="roster-card">
+        <div class="roster-head"><span>[${esc(u.id)}] ${esc(u.name)}</span><span>PR:${u.pr} / PF:${u.pf} / フィーラー:${u.feeler ?? "-"}</span></div>
+        <div class="roster-meta">能力：${esc(u.stats || "")}<br>装備：${esc(u.gear || "")}<br>個人スキル：${fmtText(u.skills || u.personal || "")}</div>
+      </div>`).join("")}
+    </div>`;
+  }
+
   function renderReplay() {
     const root = $("replayContainer");
     const m = CURRENT_MATCH;
-    if (!m) { root.innerHTML = `<div class="empty">試合データがありません。アーカイブを選ぶか、「JSON貼付」から試合JSONを読み込んでください。</div>`; return; }
+    if (!m) {
+      root.innerHTML = `<div class="empty">試合データがありません。アーカイブを選ぶか、「JSON貼付」から試合JSONを読み込んでください。</div>`;
+      return;
+    }
 
     const uMap = {};
-    (m.teamA?.roster || []).forEach(u => uMap[u.id] = { ...u, side: "A" });
-    (m.teamB?.roster || []).forEach(u => uMap[u.id] = { ...u, side: "B" });
+    const uByName = {};
+    const register = (team, side) => (team?.roster || []).forEach(u => {
+      const obj = { ...u, side };
+      uMap[u.id] = obj;
+      if (u.name) uByName[u.name] = obj;
+      if (u.callName) uByName[u.callName] = obj;
+      if (u.firstName) uByName[u.firstName] = obj;
+    });
+    register(m.teamA, "A");
+    register(m.teamB, "B");
 
+    const livePr = {};
+    const liveDown = {};
+    const prevEnd = {};
     let prevStats = {};
-    let prevEnd = {};
+    Object.values(uMap).forEach(u => { livePr[u.id] = u.pr; liveDown[u.id] = false; });
+
     const destroyed = new Set();
     let lastOverlays = {};
     const baseMap = m.arena?.baseMap || [];
 
-    const nav = `<div class="turn-nav">
-      <button class="turn-btn ${ACTIVE_TURN === "all" ? "active" : ""}" data-t="all">ALL</button>
-      ${(m.turns || []).map(t => `<button class="turn-btn ${ACTIVE_TURN === String(t.turn) ? "active" : ""}" data-t="${t.turn}">T${t.turn}</button>`).join("")}
-      <button class="turn-btn ${ACTIVE_TURN === "res" ? "active" : ""}" data-t="res">RESULT</button>
-    </div>`;
+    const arenaTags = (m.arena?.tags || []).map(t => `<span class="arena-tag-chip">${esc(DB.tagById[t]?.name || t)}</span>`).join("");
 
-    let html = `<div class="match-hero">
-      <div class="vs-line"><span class="vs-a">${esc(m.teamA.name)}</span><span>VS</span><span class="vs-b">${esc(m.teamB.name)}</span></div>
-      <div class="db-meta" style="margin-top:6px">ARENA: ${esc(m.arena?.name || "")} / DB v${esc(m.dbVersion || DB.version?.version || "?")} / ${esc(m.arena?.effects || "")}</div>
-    </div>${nav}`;
+    let html = `<div class="header-card">
+      <div class="title-sub">ALTERED ARENA 戦術リプレイ</div>
+      <div class="match-title"><span class="badge-a">${esc(m.teamA.name)}</span><span>VS</span><span class="badge-b">${esc(m.teamB.name)}</span></div>
+      <div class="brief-arena">
+        <div class="arena-sel-head">戦闘エリア：${esc(m.arena?.name || "")}（DB v${esc(m.dbVersion || DB.version?.version || "?")}）</div>
+        ${arenaTags ? `<div class="arena-tags">${arenaTags}</div>` : ""}
+        <div class="brief-sub">${esc(m.arena?.effects || "")}</div>
+      </div>
+      <div class="roster-grid">
+        ${renderRoster(m.teamA, "a")}
+        ${renderRoster(m.teamB, "b")}
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="turn-btn ${ACTIVE_TURN === "all" ? "active" : ""}" data-t="all">全ターン表示</button>
+      ${(m.turns || []).map(t => `<button class="turn-btn ${ACTIVE_TURN === String(t.turn) ? "active" : ""}" data-t="${t.turn}">第${t.turn}ターン</button>`).join("")}
+      <button class="turn-btn ${ACTIVE_TURN === "res" ? "active" : ""}" data-t="res">試合結果</button>
+    </div>`;
 
     (m.turns || []).forEach(t => {
       const byId = {};
       (t.stats || []).forEach(s => byId[s.id] = s);
-      const stats = ["A-1", "A-2", "A-3", "B-1", "B-2", "B-3"].map(id => {
+      const moveStart = {};
+      (t.moves || []).forEach(mv => { if (mv.path?.length >= 2 && !moveStart[mv.id]) moveStart[mv.id] = mv.path[0]; });
+
+      // ターン開始時のスナップショットを構築（イベントPR差分で追跡した開始時PRを優先）
+      const startStats = ["A-1", "A-2", "A-3", "B-1", "B-2", "B-3"].map(id => {
         const base = uMap[id];
+        if (!base) return null;
         const prev = prevStats[id];
         const cur = byId[id];
-        if (!base && !prev && !cur) return null;
-        const down = Boolean(cur?.down || (cur?.pr != null && cur.pr <= 0) || prev?.down);
+        const down = Boolean(liveDown[id]);
         const rawSt = cur?.states !== undefined ? cur.states : (cur?.state !== undefined ? cur.state : (prev?.state ?? "平常"));
         const stateStr = Array.isArray(rawSt) ? (rawSt.length ? rawSt.join(", ") : "平常") : (rawSt || "平常");
+        const startPos = down ? "脱落" : (moveStart[id] || prevEnd[id] || cur?.pos || prev?.pos || "-");
         return {
           id,
-          name: base?.name || id,
-          side: id.startsWith("A") ? "A" : "B",
-          pos: down ? "脱落" : (cur?.pos ?? prevEnd[id] ?? prev?.pos ?? "-"),
-          pr: down ? 0 : (cur?.pr ?? prev?.pr ?? base?.pr ?? 100),
-          maxPr: base?.pr ?? 100,
-          pf: cur?.pf ?? prev?.pf ?? base?.pf ?? 100,
-          maxPf: base?.pf ?? 100,
+          name: base.name,
+          side: base.side,
+          pos: startPos,
+          pr: down ? 0 : livePr[id],
+          maxPr: base.pr,
+          pf: cur?.pf ?? prev?.pf ?? base.pf,
+          maxPf: base.pf,
           equipped: cur?.equipped ?? prev?.equipped ?? "",
+          stored: cur?.stored ?? prev?.stored ?? [],
           state: down ? "脱落" : stateStr,
           down
         };
       }).filter(Boolean);
-      prevStats = Object.fromEntries(stats.map(s => [s.id, s]));
+
+      prevStats = Object.fromEntries(startStats.map(s => [s.id, s]));
+
+      // ログ描画＆ターン内PR変動の適用
+      const logsHtml = (t.logs || []).map(l => {
+        const actorUnit = uMap[l.actor];
+        const side = actorUnit?.side === "A" ? "a" : "b";
+        const pre = Array.isArray(l.quotes) ? [] : (l.quotes?.pre || []);
+        const post = Array.isArray(l.quotes) ? l.quotes : (l.quotes?.post || []);
+
+        const prChanges = [];
+        (l.events || []).forEach(ev => {
+          if (!ev?.pr) return;
+          const items = Array.isArray(ev.pr[0]) ? ev.pr : [ev.pr];
+          items.forEach(it => {
+            if (!Array.isArray(it) || it.length < 2) return;
+            const tid = String(it[0]);
+            const tu = uMap[tid];
+            if (!tu) return;
+            const before = livePr[tid];
+            const after = it.length === 2 ? Math.max(0, Math.min(tu.pr, before + Number(it[1]))) : Math.max(0, Number(it[2]));
+            livePr[tid] = after;
+            if (after <= 0) liveDown[tid] = true;
+            prChanges.push({ name: tu.name, before, after, max: tu.pr });
+          });
+        });
+
+        const prPanelHtml = prChanges.length ? `<div class="pr-panel">
+          <div class="pr-panel-title">プロテクション変動</div>
+          ${prChanges.map(pc => {
+            const diff = pc.before - pc.after;
+            const remPct = Math.max(0, pc.after / pc.max * 100);
+            const lostPct = Math.max(0, diff / pc.max * 100);
+            return `<div>
+              <div class="pr-change-head"><span>${esc(pc.name)}</span><span class="pr-change-val">PR ${pc.before} → ${pc.after} (${diff >= 0 ? "-" + diff : "+" + Math.abs(diff)})</span></div>
+              <div class="pr-gauge-track"><div class="pr-gauge-rem" style="width:${remPct}%"></div><div class="pr-gauge-lost" style="width:${lostPct}%"></div></div>
+            </div>`;
+          }).join("")}
+        </div>` : "";
+
+        return `<div class="log-item log-${side}">
+          <div class="log-actor">[${esc(l.actor)}] ${esc(actorUnit?.name || "")}</div>
+          ${l.plan ? `<div class="log-plan-box"><span class="log-meta-lbl">方針：</span>${fmtText(l.plan)}</div>` : ""}
+          ${l.prep ? `<div class="log-meta-line"><span class="log-meta-lbl">準備：</span>${fmtText(l.prep)}</div>` : ""}
+          ${renderQuoteBlock(pre, uByName)}
+          <div class="ev-list">${(l.events || []).map(parseEventHtml).join("")}</div>
+          ${prPanelHtml}
+          ${renderQuoteBlock(post, uByName)}
+          ${l.voice ? `<div class="sys-voice">${esc(l.voice)}</div>` : ""}
+        </div>`;
+      }).join("");
+
       (t.moves || []).forEach(mv => { if (mv.path?.length) prevEnd[mv.id] = mv.path[mv.path.length - 1]; });
       (t.destroyed || []).forEach(c => destroyed.add(c));
       if (t.overlays !== undefined && t.overlays !== null) lastOverlays = t.overlays;
@@ -436,78 +664,62 @@
           if (cm) grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = "..";
         });
         applyOverlays(grid, lastOverlays);
-
         const unitAt = {};
-        stats.forEach(s => { if (!s.down) unitAt[s.pos] = s.id; });
-
-        const svgLines = (t.moves || []).map(mv => {
-          const pts = (mv.path || []).map(coordXY).filter(Boolean);
-          if (pts.length < 2) return "";
-          const col = mv.id.startsWith("A") ? "#45d1e8" : "#f27846";
-          return `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="14 8" opacity="0.85"/>`;
-        }).join("");
+        startStats.forEach(s => { if (!s.down) unitAt[s.pos] = s.id; });
 
         const boardHtml = grid.map((row, r) => row.map((tok, c) => {
           const coord = "ABCDEFGH"[c] + (r + 1);
           const uid = unitAt[coord];
-          return `<div class="cell ${cellCls(tok)}">${uid ? `<div class="${uid.startsWith("A") ? "u-a" : "u-b"}">${uid}</div>` : esc(tok)}</div>`;
+          return `<div class="cell ${cellCls(tok)}">${uid ? `<div class="${uid.startsWith("A") ? "unit-a" : "unit-b"}">${uid}</div>` : esc(tok)}</div>`;
         }).join("")).join("");
 
-        const ord = (t.order || []).map(o => {
+        const ordHtml = (t.order || []).map(o => {
           const id = typeof o === "string" ? o : o.id;
-          const label = uMap[id]?.callName || id;
-          return `<span class="ord-chip ${id.startsWith("A") ? "a" : "b"}">${esc(label)}${typeof o === "object" && o.tactics ? `(${o.tactics})` : ""}</span>`;
-        }).join("▸");
+          const u = uMap[id];
+          const label = u?.callName || id;
+          return `<span class="order-chip ${id.startsWith("A") ? "a" : "b"}">${esc(label)}${typeof o === "object" && o.tactics ? `<span class="order-tac">(戦術${o.tactics})</span>` : ""}</span>`;
+        }).join(`<span class="order-sep">▶</span>`);
+
+        const ep = t.endPhase || {};
+        const failedList = ep.gimmickFailed || [];
+        const failedIds = new Set((failedList.join(" ").match(/[AB]-[1-3]/g) || []));
 
         html += `<div class="turn-card">
-          <div class="turn-head"><span class="turn-title">TURN ${t.turn}</span><span class="badge">${esc(t.env || "")}</span></div>
-          <div class="order-line">${ord}</div>
-          <div class="turn-grid">
+          <div class="turn-head"><span class="turn-num">第${t.turn}ターン</span><span class="env-tag">${esc(m.arena?.name || "")} / ${esc(t.env || "")}</span></div>
+          <div class="order-box"><span class="order-lbl">行動順</span>${ordHtml}</div>
+          <div class="turn-body">
             <div>
-              <div class="map-box">
-                <div class="map-outer">
-                  <div></div><div class="col-hdr">${[..."ABCDEFGH"].map(c => `<div class="coord">${c}</div>`).join("")}</div>
-                  <div class="row-hdr">${[1,2,3,4,5,6,7,8].map(n => `<div class="coord">${n}</div>`).join("")}</div>
-                  <div class="board"><div class="cells">${boardHtml}</div><svg class="svg-layer" viewBox="0 0 800 800">${svgLines}</svg></div>
+              <div class="map-wrap">
+                <div class="map-caption"><span>ターン開始時配置</span><span>矢印：移動経路</span></div>
+                <div class="map-grid-outer">
+                  <div></div><div class="col-headers">${[..."ABCDEFGH"].map(c => `<div class="coord-lbl">${c}</div>`).join("")}</div>
+                  <div class="row-headers">${[1,2,3,4,5,6,7,8].map(n => `<div class="coord-lbl">${n}</div>`).join("")}</div>
+                  <div class="board-wrap"><div class="board-cells">${boardHtml}</div>${renderMoveSvg(t.moves)}</div>
                 </div>
+                <div class="legend"><span>..平地</span><span>##遮蔽</span><span>^^高台</span><span>~~ギミック</span><span>XX場外</span><span>@@煙幕</span><span>!!罠</span></div>
               </div>
-              <div class="unit-list">${stats.map(s => `<div class="u-card ${s.side.toLowerCase()} ${s.down ? "down" : ""}">
-                <div><strong>[${s.id}] ${esc(s.name)}</strong> (${esc(s.pos)}) ${s.state && s.state !== "平常" ? `<span class="badge">${esc(s.state)}</span>` : ""}</div>
-                ${s.equipped ? `<div class="db-meta">装着: ${esc(s.equipped)}</div>` : ""}
-                <div class="bar-row">
-                  <div>PR ${s.pr}/${s.maxPr}<div class="bar"><div class="bar-pr" style="width:${Math.max(0, s.pr / s.maxPr * 100)}%"></div></div></div>
-                  <div>PF ${s.pf}/${s.maxPf}<div class="bar"><div class="bar-pf" style="width:${Math.max(0, s.pf / s.maxPf * 100)}%"></div></div></div>
+              <div class="status-list">${startStats.map(s => `<div class="unit-stat side-${s.side.toLowerCase()} ${s.down ? "down" : ""}">
+                <div class="stat-top">
+                  <span class="stat-name">[${s.id}] ${esc(s.name)}${s.down ? "" : ` (${esc(s.pos)})`}</span>
+                  ${s.down ? `<span class="stat-state down-badge">脱落</span>` : (s.state && s.state !== "平常" ? `<span class="stat-state" data-state="${esc(s.state.split(",")[0].trim())}">${esc(s.state)}</span>` : "")}
+                </div>
+                ${!s.down && s.equipped ? `<div class="stat-gear-row"><div>装着：${esc(s.equipped)}</div>${s.stored?.length ? `<div class="gear-stored">格納：${esc(s.stored.join(", "))}</div>` : ""}</div>` : ""}
+                <div class="bars">
+                  <div>PR ${s.pr}/${s.maxPr}<div class="bar-bg"><div class="bar-pr" style="width:${Math.max(0, s.pr / s.maxPr * 100)}%"></div></div></div>
+                  <div>PF ${s.pf}/${s.maxPf}<div class="bar-bg"><div class="bar-pf" style="width:${Math.max(0, s.pf / s.maxPf * 100)}%"></div></div></div>
                 </div>
               </div>`).join("")}</div>
             </div>
-            <div class="logs">
-              ${(t.logs || []).map(l => {
-                const side = String(l.actor || "").startsWith("A") ? "a" : "b";
-                const qHtml = arr => (arr || []).map(q => `<div class="quote ${side}">${esc(q)}</div>`).join("");
-                const pre = Array.isArray(l.quotes) ? [] : (l.quotes?.pre || []);
-                const post = Array.isArray(l.quotes) ? l.quotes : (l.quotes?.post || []);
-                return `<div class="log-card ${side}">
-                  <div class="log-actor">[${esc(l.actor)}] ${esc(uMap[l.actor]?.name || "")}</div>
-                  ${l.plan ? `<div class="log-plan">${fmtText(l.plan)}</div>` : ""}
-                  ${l.prep ? `<div class="db-meta">準備: ${fmtText(l.prep)}</div>` : ""}
-                  ${qHtml(pre)}
-                  ${(l.events || []).map(ev => {
-                    const ty = ev.under ? "under" : (ev.type || "act");
-                    if (ty === "down") return `<div class="sys-voice">${esc(ev.text || "")}</div>`;
-                    const lines = String(ev.text || "").split(/\r?\n/).filter(Boolean);
-                    const head = lines[0] || "";
-                    const body = lines.slice(1);
-                    return `<div class="ev">
-                      <div class="ev-head"><span class="ev-tag ${esc(ty)}">${esc(ty.toUpperCase())}</span><span class="ev-title">${fmtText(head)}</span>${ev.pf ? `<span class="pf-pill">${esc(ev.pf)}</span>` : ""}</div>
-                      ${body.length ? `<div class="ev-body">${body.map((b, i) => `<div class="${i === body.length - 1 ? "ev-res" : ""}">${fmtText(b)}</div>`).join("")}</div>` : ""}
-                    </div>`;
-                  }).join("")}
-                  ${qHtml(post)}
-                  ${l.voice ? `<div class="sys-voice">${esc(l.voice)}</div>` : ""}
-                </div>`;
-              }).join("")}
-              ${t.endPhase && (t.endPhase.gimmick || (t.endPhase.pfRecovery || []).length) ? `<div class="end-box"><strong>END PHASE</strong>${t.endPhase.gimmick ? `<div>${fmtText(t.endPhase.gimmick)}</div>` : ""}${(t.endPhase.pfRecovery || []).length ? `<div class="stat-mini">${t.endPhase.pfRecovery.map(r => `<span class="stat-pill">${esc(r.id)} +${r.gain} (${r.after})</span>`).join("")}</div>` : ""}</div>` : ""}
-              ${t.commentary ? `<div class="commentary">${fmtText(t.commentary)}</div>` : ""}
+            <div class="log-section">
+              ${t.turn === 1 ? `<div class="sys-voice">FIELD GENERATION COMPLETE. STANDBY. / FIGHTERS DEPLOYED. COMBAT START!</div>` : ""}
+              ${logsHtml}
+              <div class="end-phase-box">
+                <div class="end-phase-title">ターン終了処理（活性PF自然回復）</div>
+                ${ep.gimmick ? `<div>環境ギミック：${fmtText(ep.gimmick)}</div>` : ""}
+                ${failedList.length ? `<div class="gimmick-alert-box"><div class="gimmick-alert-head">環境ギミック判定失敗（PF自然回復半減）</div>${failedList.map(x => `<div>${fmtText(x)}</div>`).join("")}</div>` : ""}
+                ${(ep.pfRecovery || []).length ? `<div class="pf-rec-list">${ep.pfRecovery.map(r => `<span class="pf-chip ${failedIds.has(r.id) ? "pf-warn" : ""}">${esc(r.id)} ${esc(uMap[r.id]?.callName || "")}: +${r.gain}（回復後 ${r.after}/${uMap[r.id]?.pf ?? 100}）</span>`).join("")}</div>` : ""}
+              </div>
+              ${t.commentary ? `<div class="commentary-wrap"><div class="commentary-speaker">第${t.turn}ターン<br>実況</div><div class="novel-box">${fmtText(t.commentary)}</div></div>` : ""}
             </div>
           </div>
         </div>`;
@@ -516,15 +728,15 @@
 
     if ((ACTIVE_TURN === "all" || ACTIVE_TURN === "res") && m.result) {
       const r = m.result;
-      html += `<div class="turn-card">
+      html += `<div class="result-card">
         <div class="sys-voice">${esc(r.voice || "")}</div>
-        <div class="vs-line" style="margin:10px 0">WINNER: <span class="vs-a">${esc(r.winner)}</span> (${esc(r.endTurn || "")})</div>
-        <div class="builder-grid">
-          <div class="db-card"><strong>生存</strong>${(r.survivors || []).map(x => `<div>${esc(x)}</div>`).join("")}</div>
-          <div class="db-card"><strong>脱落</strong>${(r.fallen || []).map(x => `<div>${esc(x)}</div>`).join("")}</div>
+        <div class="match-title">勝利スクワッド：${esc(r.winner)}（${esc(r.endTurn || "")}）</div>
+        <div class="roster-grid">
+          <div class="roster-col a"><div class="roster-title">生存ユニット</div><div class="res-list">${(r.survivors || []).map(x => `<div class="res-item">${fmtText(x)}</div>`).join("")}</div></div>
+          <div class="roster-col b"><div class="roster-title">脱落記録</div><div class="res-list">${(r.fallen || []).map(x => `<div class="res-item">${fmtText(x)}</div>`).join("")}</div></div>
         </div>
-        ${(r.comments || []).map(c => `<div class="quote ${c.side === "A" ? "a" : "b"}"><strong>${esc(c.name)}</strong>「${esc(c.text)}」</div>`).join("")}
-        ${r.summary ? `<div class="commentary">${fmtText(r.summary)}</div>` : ""}
+        ${(r.comments || []).length ? `<div class="comment-grid">${r.comments.map(c => `<div class="comment-card ${c.side === "A" ? "a" : "b"}"><div class="comment-name">[${esc(c.id)}] ${esc(c.name)}</div><div>「${esc(c.text)}」</div></div>`).join("")}</div>` : ""}
+        ${r.summary ? `<div class="commentary-wrap" style="margin-top:14px"><div class="commentary-speaker">試合総評<br>MVP</div><div class="novel-box">${fmtText(r.summary)}</div></div>` : ""}
       </div>`;
     }
 
