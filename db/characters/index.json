@@ -12,5 +12,12 @@
     "name": "アロンゾ・クサナギ",
     "callName": "アロンゾ",
     "active": true
+  },
+  {
+    "id": "ansel",
+    "file": "ansel.json",
+    "name": "アンセル・アルタイル",
+    "callName": "アンセル",
+    "active": true
   }
 ]
