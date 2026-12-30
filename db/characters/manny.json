@@ -1,0 +1,16 @@
+{
+  "id": "manny",
+  "name": "マニー・オルランド",
+  "callName": "マニー",
+  "active": true,
+  "tags": ["後衛", "火力"],
+  "stats": { "melee": 55, "ranged": 90, "mobility": 86, "sense": 76, "tactics": 84 },
+  "pf": { "pr": 80, "pf": 150, "feeler": 10 },
+  "gears": ["cascade", "motor_gale"],
+  "skills": ["pf_cycle", "data_analysis", "run_and_gun", "hyper_charge"],
+  "profile": {
+    "visual": "グレー細ツインテにオーバーサイズ黒パーカー",
+    "personality": "卑屈なオタク批評家で他選手を現実の英雄と尊び裏方支援を好む。引き撃ちと低空立体機動からの「掃討カーブ」斉射。",
+    "voice": "一人称「拙者」、二人称「殿」「～氏」。「フヒヒ…」「～ですぞ」「～でござるな」の早口オタク口調。"
+  }
+}
