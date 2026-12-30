@@ -1,0 +1,16 @@
+{
+  "id": "raido",
+  "name": "ライドウ・マスジマ〔ブライトスパーク〕",
+  "callName": "ライドウ",
+  "active": true,
+  "tags": ["前衛", "支援"],
+  "stats": { "melee": 82, "ranged": 80, "mobility": 82, "sense": 82, "tactics": 74 },
+  "pf": { "pr": 120, "pf": 100, "feeler": 15 },
+  "gears": ["alabaster", "glory"],
+  "skills": ["wide_feeler", "curve_aptitude", "tenacity", "comrade_spirit"],
+  "profile": {
+    "visual": "赤銀フルフェイスマスクと強化スーツ",
+    "personality": "素顔は臆病な重度ナードだが仮面装着時は憧れの正義のヒーローを演じる。恐怖由来の過敏な警戒眼と爆発反力パンチ。",
+    "voice": "一人称「僕」、二人称「君」「～さん」。素顔時は小声・仮面時は凛々しく堂々としたヒーロー口調。"
+  }
+}
