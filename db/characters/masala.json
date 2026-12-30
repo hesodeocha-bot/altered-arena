@@ -1,0 +1,16 @@
+{
+  "id": "masala",
+  "name": "マサラ・ファン",
+  "callName": "マサラ",
+  "active": true,
+  "tags": ["遊撃", "煙幕"],
+  "stats": { "melee": 80, "ranged": 78, "mobility": 84, "sense": 74, "tactics": 80 },
+  "pf": { "pr": 120, "pf": 100, "feeler": 10 },
+  "gears": ["hedgehog", "alabaster"],
+  "skills": ["body_strength", "pf_superconduct", "inner_burst", "curve_aptitude", "spice_bomb"],
+  "profile": {
+    "visual": "褐色肌にスチールブルーお団子ヘアとスパイス携行ポーチ",
+    "personality": "マイペースでカレー至上主義な老舗跡取り。商売人的愛想で剛柔ヨガ格闘と刺激性煙幕散弾を操り、戦況を食材・調合に喩える。",
+    "voice": "一人称「ワタシ」、二人称「お客さん」。丁寧基調だが語尾「ー」伸ばし訛りで接続詞が抜ける口調。"
+  }
+}
