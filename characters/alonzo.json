@@ -1,0 +1,16 @@
+{
+  "id": "alonzo",
+  "name": "アロンゾ・クサナギ",
+  "callName": "アロンゾ",
+  "active": true,
+  "tags": ["前衛", "タフネス"],
+  "stats": { "melee": 84, "ranged": 32, "mobility": 72, "sense": 62, "tactics": 68 },
+  "pf": { "pr": 150, "pf": 100, "feeler": 5 },
+  "gears": ["bison", "nova"],
+  "skills": ["ultra_hard_pr", "adversity_burn", "tenacity", "rhetoric", "power_throw"],
+  "profile": {
+    "visual": "赤いスポーツヘアバンド、シャツの前を大きく開けた着崩し",
+    "personality": "欲求に忠実なお調子者。カッコつけしいで不器用なお節介焼き。異常なタフネスと土壇場の機転。",
+    "voice": "一人称「俺」、二人称「お前」「あんた」。普段は威勢が良いがピンチで泣き叫ぶ騒がしい口調。"
+  }
+}
