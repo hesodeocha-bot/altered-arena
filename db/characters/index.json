@@ -28,6 +28,13 @@
     "active": true
   },
   {
+    "id": "draven",
+    "file": "draven.json",
+    "name": "ドレイヴン・アルバス",
+    "callName": "ドレイヴン",
+    "active": true
+  },
+  {
     "id": "eclair",
     "file": "eclair.json",
     "name": "エクレール・ハチマン",
@@ -35,10 +42,38 @@
     "active": true
   },
   {
+    "id": "gim",
+    "file": "gim.json",
+    "name": "ギム・ギムレット",
+    "callName": "ギム",
+    "active": true
+  },
+  {
     "id": "harman",
     "file": "harman.json",
     "name": "ハーマン・モス",
     "callName": "ハーマン",
+    "active": true
+  },
+  {
+    "id": "hina",
+    "file": "hina.json",
+    "name": "ヒナ・イエスタデイ",
+    "callName": "ヒナ",
+    "active": true
+  },
+  {
+    "id": "ikkyu",
+    "file": "ikkyu.json",
+    "name": "一球・アストロ",
+    "callName": "一球",
+    "active": true
+  },
+  {
+    "id": "joshua",
+    "file": "joshua.json",
+    "name": "ヨシュア・ムース",
+    "callName": "ヨシュア",
     "active": true
   },
   {
@@ -56,6 +91,13 @@
     "active": true
   },
   {
+    "id": "meifan",
+    "file": "meifan.json",
+    "name": "レン・メイファン",
+    "callName": "メイファン",
+    "active": true
+  },
+  {
     "id": "natsu",
     "file": "natsu.json",
     "name": "柏木 ナツ",
@@ -67,6 +109,13 @@
     "file": "red.json",
     "name": "レッド・アンタレス",
     "callName": "レッド",
+    "active": true
+  },
+  {
+    "id": "reine",
+    "file": "reine.json",
+    "name": "西園寺 ライネ",
+    "callName": "ライネ",
     "active": true
   },
   {
@@ -84,6 +133,13 @@
     "active": true
   },
   {
+    "id": "sarayashiki",
+    "file": "sarayashiki.json",
+    "name": "皿屋敷 小平次",
+    "callName": "皿屋敷",
+    "active": true
+  },
+  {
     "id": "shany",
     "file": "shany.json",
     "name": "シャニー・ブレイザー",
@@ -91,10 +147,24 @@
     "active": true
   },
   {
+    "id": "shizuku",
+    "file": "shizuku.json",
+    "name": "神酒倉 雫",
+    "callName": "雫",
+    "active": true
+  },
+  {
     "id": "sorai",
     "file": "sorai.json",
     "name": "蒼雷",
     "callName": "蒼雷",
+    "active": true
+  },
+  {
+    "id": "suikazura",
+    "file": "suikazura.json",
+    "name": "忍冬",
+    "callName": "忍冬",
     "active": true
   },
   {
@@ -109,6 +179,13 @@
     "file": "weatherby.json",
     "name": "ウェザビィ・マイナン",
     "callName": "ウェザビィ",
+    "active": true
+  },
+  {
+    "id": "yela",
+    "file": "yela.json",
+    "name": "イェラ・ヴォルコフ",
+    "callName": "イェラ",
     "active": true
   },
   {
