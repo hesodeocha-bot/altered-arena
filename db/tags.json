@@ -1,0 +1,93 @@
+[
+  {
+    "id": "outdoor",
+    "name": "屋外",
+    "effects": "長距離射線通り良好。晴天時の強化条件を満たす。",
+    "mods": {},
+    "mapGen": null
+  },
+  {
+    "id": "closed",
+    "name": "閉所",
+    "effects": "距離3マス以内の白兵・射撃命中+5。距離6マス以上の狙撃命中-5。",
+    "mods": { "closeHit": 5, "longSnipeHit": -5 },
+    "mapGen": "閉塞感のある壁や通路構造にする。"
+  },
+  {
+    "id": "dark",
+    "name": "暗所",
+    "effects": "全ユニットの知覚範囲-2マス。通常射撃命中-5。潜伏判定+5。",
+    "mods": { "senseRange": -2, "rangedHit": -5, "stealth": 5 },
+    "mapGen": null
+  },
+  {
+    "id": "low_visibility",
+    "name": "視界不良",
+    "effects": "全ユニットの知覚範囲-1マス（暗所と重複時は計-3、下限2マス）。",
+    "mods": { "senseRange": -1 },
+    "mapGen": "遮蔽や霧・植生で直線射線が通りにくい配置にする。"
+  },
+  {
+    "id": "few_cover",
+    "name": "遮蔽少",
+    "effects": "遮蔽物が少なく射撃・狙撃が通りやすい。",
+    "mods": {},
+    "mapGen": "遮蔽(##)を2～4マス配置する。"
+  },
+  {
+    "id": "many_obstacles",
+    "name": "障害物多",
+    "effects": "遮蔽物が多く奇襲・近接戦が発生しやすい。",
+    "mods": {},
+    "mapGen": "遮蔽(##)を10～14マス配置する。"
+  },
+  {
+    "id": "high_elevation",
+    "name": "高低差",
+    "effects": "高台が多く立体機動や射程差が重要になる。",
+    "mods": {},
+    "mapGen": "高台(^^)を8～14マス配置し、段差を明確にする。"
+  },
+  {
+    "id": "flat",
+    "name": "平坦",
+    "effects": "高低差が少なく移動と射撃の基本力が問われる。",
+    "mods": {},
+    "mapGen": "高台(^^)は0～4マスに抑える。"
+  },
+  {
+    "id": "weather",
+    "name": "天候変化",
+    "effects": "2ターンごとに天候（快晴・曇天・降雨・濃霧・突風）が推移。濃霧=知覚-2、降雨=機動-5、突風=強風と同等。",
+    "mods": {},
+    "mapGen": null
+  },
+  {
+    "id": "wind",
+    "name": "強風",
+    "effects": "距離5マス以上の射撃および通常投擲の命中-10。",
+    "mods": { "longRangeHit": -10, "throwHit": -10 },
+    "mapGen": null
+  },
+  {
+    "id": "destructible",
+    "name": "破壊可能",
+    "effects": "高火力攻撃や地形破壊効果により遮蔽物が崩壊（平地化＋崩落ダメージ+5）。",
+    "mods": { "collapseDmg": 5 },
+    "mapGen": null
+  },
+  {
+    "id": "fall_hazard",
+    "name": "落下危険",
+    "effects": "エリア復帰判定-10。",
+    "mods": { "areaReturn": -10 },
+    "mapGen": "場外(XX)を全体の2～3割（13～19マス）配置する。"
+  },
+  {
+    "id": "gimmick",
+    "name": "環境ギミック",
+    "effects": "各エリア所定の周期・条件で環境ギミック判定が発生する。",
+    "mods": {},
+    "mapGen": "ギミック地形(~~)を4～8マス配置する。"
+  }
+]
