@@ -1,0 +1,16 @@
+{
+  "id": "fugaku",
+  "name": "富岳・ヴァシュタール",
+  "callName": "富岳",
+  "active": true,
+  "tags": ["遊撃", "隠密"],
+  "stats": { "melee": 74, "ranged": 88, "mobility": 80, "sense": 87, "tactics": 88 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 15 },
+  "gears": ["vixen", "azure", "nova"],
+  "skills": ["body_strength", "ghost_master", "curve_aptitude", "peak_flow", "sky_reversal"],
+  "profile": {
+    "visual": "目元を覆う濃紺直毛と鷲鼻の山伏装束",
+    "personality": "厳格禁欲的な修験者。高所強襲や空中機動・傲慢を「天狗の所業」と憎悪（自身の天狗風貌には無自覚）。気流カーブ狙撃と御札爆撃。",
+    "voice": "一人称「儂」、二人称「お主」「天狗の類」。平坦硬質で古風な毒舌口調に「ムウウ」と唸る。"
+  }
+}
