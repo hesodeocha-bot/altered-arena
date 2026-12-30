@@ -478,6 +478,14 @@
     const lblMap = { move: "MOVE", hit: "HIT", miss: "MISS", state: "STATE", act: "ACT", action: "ACT", prep: "PREP", scan: "SCAN", env: "ENV", ambush: "AMBUSH", guard: "GUARD", intercept: "INTERCEPT", counter: "COUNTER", crack: "CRACK", under: "UNDER" };
     const badgeLbl = lblMap[rawTy] || rawTy.toUpperCase();
 
+    const flags = [];
+    if (ev.ghost) flags.push(`<span class="ev-flag f-ghost">GHOST</span>`);
+    if (ev.ambush && rawTy !== "ambush") flags.push(`<span class="ev-flag f-ambush">AMBUSH</span>`);
+    if (ev.leak) flags.push(`<span class="ev-flag f-leak">GHOST LEAK</span>`);
+    if (ev.counter && rawTy !== "counter") flags.push(`<span class="ev-flag">COUNTER</span>`);
+    if (ev.crack && rawTy !== "crack") flags.push(`<span class="ev-flag f-crack">CRACK!!</span>`);
+    const isSpecial = Boolean(ev.ghost || ev.ambush || ev.leak || ev.counter || ev.crack);
+
     const details = body.map((line, i) => {
       const isLast = i === body.length - 1;
       if (!isLast && /【[^】]+】/.test(line)) {
@@ -494,9 +502,10 @@
       return `<div>${fmtText(line)}</div>`;
     }).join("");
 
-    return `<div class="ev-row type-${esc(rawTy)}">
+    return `<div class="ev-row type-${esc(rawTy)}${isSpecial ? " is-special" : ""}">
       <div class="ev-head">
         <span class="ev-badge ${esc(rawTy)}">${esc(badgeLbl)}</span>
+        ${flags.join("")}
         <span class="ev-title">${fmtText(head)}</span>
         ${ev.pf ? `<span class="pf-chip">${esc(ev.pf)}</span>` : ""}
       </div>
