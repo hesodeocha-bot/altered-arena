@@ -1,0 +1,104 @@
+[
+  {
+    "id": "plains",
+    "name": "平原",
+    "tags": ["outdoor", "few_cover", "flat", "weather"],
+    "gimmick": null,
+    "desc": "視界が開けた丘陵地帯。遮蔽物は岩陰と疎林のみ。純粋な射撃精度と連携力が試される基本マップ。"
+  },
+  {
+    "id": "cave",
+    "name": "洞窟",
+    "tags": ["closed", "dark", "many_obstacles", "gimmick"],
+    "gimmick": {
+      "name": "反響・暗所撹乱",
+      "cycle": "every",
+      "pass": [{ "stat": "sense", "min": 75 }, { "stat": "feeler", "min": 10 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "薄暗い鍾乳洞。紫水晶が淡く発光し、音響が反響しやすい。"
+  },
+  {
+    "id": "old_city",
+    "name": "旧市街",
+    "tags": ["outdoor", "closed", "many_obstacles", "high_elevation", "destructible"],
+    "gimmick": null,
+    "desc": "崩壊したビル群を再現した廃墟都市。車や瓦礫など遮蔽物が多く、CQBや奇襲に適している。"
+  },
+  {
+    "id": "ravine",
+    "name": "渓谷",
+    "tags": ["outdoor", "high_elevation", "weather", "fall_hazard"],
+    "gimmick": null,
+    "desc": "紅葉美しい秋の山岳地帯。激流や滝、吊り橋など高低差が激しく落下の危険性が高い。"
+  },
+  {
+    "id": "western",
+    "name": "ウエスタン",
+    "tags": ["outdoor", "closed", "flat", "destructible"],
+    "gimmick": null,
+    "desc": "荒野の開拓地を模したセット。木造建築は破壊が容易。"
+  },
+  {
+    "id": "great_dune",
+    "name": "大砂丘",
+    "tags": ["outdoor", "few_cover", "gimmick"],
+    "gimmick": {
+      "name": "流砂・足場変動",
+      "cycle": "every",
+      "pass": [{ "stat": "mobility", "min": 75 }, { "stat": "feeler", "min": 10 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "見渡す限りの砂漠地帯。流砂の罠が各所に発生し、遮蔽物が皆無に等しく長距離狙撃が脅威。"
+  },
+  {
+    "id": "night_cemetery",
+    "name": "夜の墓地",
+    "tags": ["outdoor", "dark", "low_visibility", "many_obstacles", "flat", "gimmick"],
+    "gimmick": {
+      "name": "幻影・霧の撹乱",
+      "cycle": "even",
+      "pass": [{ "stat": "tactics", "min": 75 }, { "stat": "feeler", "min": 10 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "霧に包まれたゴシックな墓地。視界不良で、幽霊のような幻影が蔓延る。"
+  },
+  {
+    "id": "sky_fleet",
+    "name": "空中艦隊",
+    "tags": ["outdoor", "high_elevation", "wind", "fall_hazard"],
+    "gimmick": null,
+    "desc": "飛行する複数の飛行甲板群。強風で弾道補正が必須で、甲板間のジャンプ移動が必要。"
+  },
+  {
+    "id": "jungle",
+    "name": "密林",
+    "tags": ["outdoor", "dark", "low_visibility", "many_obstacles", "gimmick"],
+    "gimmick": {
+      "name": "天然の蔦トラップ",
+      "cycle": "every",
+      "pass": [{ "stat": "sense", "min": 80 }, { "stat": "mobility", "min": 80 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "巨大植物が生い茂るジャングル。視界不良で天然の蔦トラップが潜む。"
+  },
+  {
+    "id": "bunker",
+    "name": "地下要塞",
+    "tags": ["closed", "many_obstacles", "high_elevation"],
+    "gimmick": null,
+    "desc": "幾重もの鉄門と防壁に守られた軍事施設。人工的な高低差があり、陣地の奪い合いになる。"
+  },
+  {
+    "id": "ocean_base",
+    "name": "洋上基地",
+    "tags": ["outdoor", "wind", "gimmick"],
+    "gimmick": {
+      "name": "高波襲来",
+      "cycle": "every",
+      "pass": [{ "stat": "tactics", "min": 75 }, { "stat": "mobility", "min": 80 }],
+      "failEffect": "pfRegenHalf"
+    },
+    "desc": "激しい荒波に囲まれたメガフロート。海水落下もエリア内で、定期的に高波が押し寄せる。"
+  }
+]
