@@ -1,0 +1,16 @@
+{
+  "id": "reine",
+  "name": "西園寺 ライネ",
+  "callName": "ライネ",
+  "active": true,
+  "tags": ["後衛", "火力"],
+  "stats": { "melee": 65, "ranged": 91, "mobility": 82, "sense": 68, "tactics": 80 },
+  "pf": { "pr": 100, "pf": 150, "feeler": 10 },
+  "gears": ["murakumo", "motor_gale"],
+  "skills": ["high_output_pf", "curve_aptitude", "hyper_charge", "tenacity"],
+  "profile": {
+    "visual": "アシンメトリー金髪に宝飾リング",
+    "personality": "高飛車でプライド極めて高い巨大防衛企業令嬢。盤面通りなら冷酷尊大だが想定外に直面すると途端に狼狽。",
+    "voice": "一人称「私」、二人称「貴様」「お前」。「～だ」「～だな」の尊大口調で「ハーッハッハ！」と高笑い。"
+  }
+}
