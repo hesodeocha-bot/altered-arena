@@ -481,13 +481,16 @@
     }).join("")}</div>`;
   }
 
-  function parseEventHtml(ev) {
-    const rawTy = ev.under ? "under" : (ev.type || "act");
-    if (rawTy === "down") return `<div class="sys-voice">${esc(ev.text || "")}</div>`;
-    const lines = String(ev.text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+function parseEventHtml(ev) {
+    const txt = String(ev.text || "");
+    if (/PROTECTION DEPLETED|BOUNDARY VIOLATION/i.test(txt) || ev.type === "down") {
+      return `<div class="sys-voice">${esc(txt)}</div>`;
+    }
+    const rawTy = ev.under ? "under" : (/^クラック成否判定/.test(txt) ? "crack" : (ev.type || "act"));
+    const lines = txt.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     const head = lines[0] || "";
     const body = lines.slice(1);
-    const lblMap = { move: "MOVE", hit: "HIT", miss: "MISS", state: "STATE", act: "ACT", action: "ACT", prep: "PREP", scan: "SCAN", env: "ENV", ambush: "AMBUSH", guard: "GUARD", intercept: "INTERCEPT", counter: "COUNTER", crack: "CRACK", under: "UNDER" };
+    const lblMap = { move: "MOVE", hit: "HIT", miss: "MISS", state: "STATE", act: "ACT", action: "ACT", prep: "PREP", scan: "SCAN", env: "ENV", ambush: "AMBUSH", guard: "GUARD", intercept: "INTERCEPT", counter: "COUNTER", crack: "CRACK", trap: "TRAP", under: "UNDER" };
     const badgeLbl = lblMap[rawTy] || rawTy.toUpperCase();
 
     const flags = [];
