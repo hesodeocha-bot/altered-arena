@@ -35,6 +35,13 @@
     "active": true
   },
   {
+    "id": "devilina",
+    "file": "devilina.json",
+    "name": "デビリーナ・コルテス",
+    "callName": "デビリーナ",
+    "active": true
+  },
+  {
     "id": "draven",
     "file": "draven.json",
     "name": "ドレイヴン・アルバス",
@@ -46,6 +53,13 @@
     "file": "eclair.json",
     "name": "エクレール・ハチマン",
     "callName": "エクレール",
+    "active": true
+  },
+  {
+    "id": "fugaku",
+    "file": "fugaku.json",
+    "name": "富岳・ヴァシュタール",
+    "callName": "富岳",
     "active": true
   },
   {
