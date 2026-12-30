@@ -40,5 +40,12 @@
     "name": "リオ・アーモンド",
     "callName": "リオ",
     "active": true
+  },
+  {
+    "id": "weatherby",
+    "file": "weatherby.json",
+    "name": "ウェザビィ・マイナン",
+    "callName": "ウェザビィ",
+    "active": true
   }
 ]

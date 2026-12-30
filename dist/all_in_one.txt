@@ -1,6 +1,6 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T14:14:16.855Z
-Files: 19
+Generated: 2026-12-30T14:35:38.197Z
+Files: 20
 
 ===== FILE: index.html =====
 <!DOCTYPE html>
@@ -2114,5 +2114,24 @@ body {
     "visual": "黄金長髪にサファイア碧眼、白と青のタイトなサイバードレス",
     "personality": "自らを選ばれた器と信じる完璧主義の勝ち気。曲芸射撃と高出力プラズマで中距離を制圧。",
     "voice": "一人称「私」、二人称「君」または呼び捨て。「～わね」「～よ」とキッパリ語る勝ち気な女性口調。"
+  }
+}
+
+
+===== FILE: db/characters/weatherby.json =====
+{
+  "id": "weatherby",
+  "name": "ウェザビィ・マイナン",
+  "callName": "ウェザビィ",
+  "active": true,
+  "tags": ["遊撃", "狙撃"],
+  "stats": { "melee": 80, "ranged": 89, "mobility": 90, "sense": 85, "tactics": 80 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 15 },
+  "gears": ["hyperion", "motor_gale", "vixen"],
+  "skills": ["battlefield_sense", "run_and_gun", "sprint", "hunting"],
+  "profile": {
+    "visual": "波打つ黒髪と冷徹なサファイアブルーの切れ長瞳、コルセット状暗色スカートと白ブラウス",
+    "personality": "冷淡で厭世的なニヒリスト。情緒的繋がりを否定しオルタードを冷笑しつつ力のみを磨くPF災害孤児。移動狙撃と超高速白兵戦を切り替える。",
+    "voice": "一人称「私」、二人称「お前」。「～だ」「～だな」の男性的で皮肉混じりなクール口調。"
   }
 }
