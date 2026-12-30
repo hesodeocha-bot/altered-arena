@@ -1,0 +1,16 @@
+{
+  "id": "neon",
+  "name": "ウヅキ・ネオン",
+  "callName": "ネオン",
+  "active": true,
+  "tags": ["遊撃", "高機動"],
+  "stats": { "melee": 82, "ranged": 78, "mobility": 93, "sense": 91, "tactics": 72 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 15 },
+  "gears": ["vixen", "glory"],
+  "skills": ["wide_feeler", "crack_artisan", "sprint", "hunting"],
+  "profile": {
+    "visual": "銀白ボブに兎耳とバニースーツ風ドレス・ピンヒール",
+    "personality": "刹那的・退廃的な皮肉屋だが極度の寂しがり屋で喝采を渇望。兎耳集音把握と電撃弾からのクラック貫通。",
+    "voice": "一人称「ネオン」、二人称「キミ」。甘ったるい猫なで声で相手をからかい挑発する口調。"
+  }
+}
