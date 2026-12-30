@@ -19,6 +19,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Sync latest main
+        run: git pull --rebase origin main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -125,7 +131,7 @@ jobs:
             process.exit(1);
           }
 
-          // 4. Build single-file AI context bundle -> dist/all_in_one.txt
+          // 4. Build single-file AI context bundle -> dist/all_in_one.txt (timestamp removed to prevent merge conflicts)
           const bundleFiles = [];
           const pushIfExists = p => { if (fs.existsSync(p)) bundleFiles.push(p); };
           pushIfExists('index.html');
@@ -141,7 +147,6 @@ jobs:
 
           const chunks = [
             `# Altered Arena Project Bundle (v${version.version})`,
-            `Generated: ${new Date().toISOString()}`,
             `Files: ${bundleFiles.length}`
           ];
           for (const p of bundleFiles) {
@@ -162,6 +167,5 @@ jobs:
             echo "No generated changes."
           else
             git commit -m "chore: auto-update indexes and bundle [skip ci]"
-            git pull --rebase origin main
-            git push
+            git push origin main
           fi
