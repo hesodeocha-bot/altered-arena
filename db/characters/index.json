@@ -84,6 +84,13 @@
     "active": true
   },
   {
+    "id": "masala",
+    "file": "masala.json",
+    "name": "マサラ・ファン",
+    "callName": "マサラ",
+    "active": true
+  },
+  {
     "id": "maynard",
     "file": "maynard.json",
     "name": "メイナード・アイアンサイド",
