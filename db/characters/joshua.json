@@ -1,0 +1,16 @@
+{
+  "id": "joshua",
+  "name": "ヨシュア・ムース",
+  "callName": "ヨシュア",
+  "active": true,
+  "tags": ["万能", "星将"],
+  "stats": { "melee": 94, "ranged": 94, "mobility": 92, "sense": 93, "tactics": 96 },
+  "pf": { "pr": 150, "pf": 150, "feeler": 20 },
+  "gears": ["thunderbolt", "wolf_fang", "valiant"],
+  "skills": ["pf_cycle", "pf_superconduct", "wide_feeler", "sprint", "ghost_master"],
+  "profile": {
+    "visual": "亜麻茶天然パーマに緩めたネクタイの着崩し",
+    "personality": "平時は生活能力ゼロのポンコツ小市民だが戦闘時のみ別人の覇気で全領域を制する『PFの申し子』。前年度星将『エクセルサス』リーダー。",
+    "voice": "一人称「僕」、二人称「君」。平時は気弱で戦闘時は理路整然とした口調。"
+  }
+}
