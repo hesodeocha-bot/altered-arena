@@ -1,0 +1,16 @@
+{
+  "id": "apollonius",
+  "name": "アポロニウス・アレキサンダー",
+  "callName": "アポロニウス",
+  "active": true,
+  "tags": ["前衛", "砲台"],
+  "stats": { "melee": 88, "ranged": 86, "mobility": 78, "sense": 64, "tactics": 70 },
+  "pf": { "pr": 120, "pf": 120, "feeler": 10 },
+  "gears": ["hellion", "azure"],
+  "skills": ["body_strength", "photosynthesis", "hyper_charge", "sol_prominence"],
+  "profile": {
+    "visual": "金髪浅黒肌の彫刻美ボディ",
+    "personality": "隙あらばボタンを外し日光浴を始める太陽崇拝の聖人。曇天夜間は元気がなく、晴天屋外で無尽蔵出力『ソル・プロミネンス』を解放。",
+    "voice": "一人称「私」、二人称「君」「友よ」。「太陽が君を祝福している」等の詩的で芝居がかった朗々口調。"
+  }
+}
