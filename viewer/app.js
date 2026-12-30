@@ -305,7 +305,11 @@
     const autoA = !rawA || rawA === "スクワッドA";
     const autoB = !rawB || rawB === "スクワッドB";
 
+    const now = new Date();
+    const today = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+
     const cardObj = {
+      date: today,
       dbVersion: DB.version.version,
       teamA: { name: autoA ? "AUTO（メンバー構成に合うカタカナ12文字程度のオリジナル名を即興命名）" : rawA, members: PICK_A.map(id => DB.charById[id]) },
       teamB: { name: autoB ? "AUTO（メンバー構成に合うカタカナ12文字程度のオリジナル名を即興命名）" : rawB, members: PICK_B.map(id => DB.charById[id]) },
