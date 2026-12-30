@@ -1,6 +1,6 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T14:37:17.538Z
-Files: 25
+Generated: 2026-12-30T14:38:42.803Z
+Files: 30
 
 ===== FILE: index.html =====
 <!DOCTYPE html>
@@ -2118,6 +2118,44 @@ body {
 }
 
 
+===== FILE: db/characters/kokuma.json =====
+{
+  "id": "kokuma",
+  "name": "告真",
+  "callName": "告真",
+  "active": true,
+  "tags": ["遊撃", "罠"],
+  "stats": { "melee": 84, "ranged": 60, "mobility": 82, "sense": 82, "tactics": 90 },
+  "pf": { "pr": 80, "pf": 80, "feeler": 10 },
+  "gears": ["hustler", "noir"],
+  "skills": ["tactical_eye", "ghost_master", "crack_artisan", "rhetoric"],
+  "profile": {
+    "visual": "感情の光がない丸く冷たい瞳、猫背で長い手足",
+    "personality": "共感性が欠如した冷酷残忍なダーティー戦術家。強者の誇りが絶望に変わる瞬間を好み、心理を弄び罠にハメる。",
+    "voice": "一人称「オレ」、二人称「君」「～ちゃん」。「～かな」「～みたいな？」の曖昧で無感情な口調。"
+  }
+}
+
+
+===== FILE: db/characters/maynard.json =====
+{
+  "id": "maynard",
+  "name": "メイナード・アイアンサイド",
+  "callName": "メイナード",
+  "active": true,
+  "tags": ["重装", "火力"],
+  "stats": { "melee": 80, "ranged": 88, "mobility": 65, "sense": 62, "tactics": 86 },
+  "pf": { "pr": 150, "pf": 150, "feeler": 5 },
+  "gears": ["cascade", "hedgehog", "murakumo", "cobra"],
+  "skills": ["ultra_hard_pr", "high_output_pf", "body_strength", "dual_shot", "hawk_eye"],
+  "profile": {
+    "visual": "金髪オールバックにティアドロップ眼鏡の筋肉要塞",
+    "personality": "見た目に反して極めて理知的かつ神経質で非効率を許さない研究者。「筋肉と計算は裏切らない」が持論の戦争屋。",
+    "voice": "一人称「私」、二人称「You」。日本語にネイティブ英単語を混ぜる低い声音の口調。"
+  }
+}
+
+
 ===== FILE: db/characters/natsu.json =====
 {
   "id": "natsu",
@@ -2133,6 +2171,25 @@ body {
     "visual": "青紫長髪に眠たげな菫色瞳",
     "personality": "ソファと二度寝を愛する省エネ怠け者だが観察眼鋭く危機時は冷徹な暗殺者。",
     "voice": "一人称「私」、二人称「君」。普段は間延び・戦闘時は感情希薄で淡々とした口調。"
+  }
+}
+
+
+===== FILE: db/characters/red.json =====
+{
+  "id": "red",
+  "name": "レッド・アンタレス",
+  "callName": "レッド",
+  "active": true,
+  "tags": ["前衛", "エース"],
+  "stats": { "melee": 95, "ranged": 90, "mobility": 92, "sense": 82, "tactics": 85 },
+  "pf": { "pr": 120, "pf": 150, "feeler": 15 },
+  "gears": ["hellion"],
+  "skills": ["high_output_pf", "handicap_habit", "ashes", "hyper_charge", "adversity_burn"],
+  "profile": {
+    "visual": "真紅のツインテールと機動重視レオタード",
+    "personality": "落ち着いた物腰ながら熱い闘争を愛し強敵や逆境に艶っぽく興奮する戦闘狂。熱や燃焼の語彙を好み自らハンデを背負う。『ヘリオポリス機関』出身。",
+    "voice": "一人称「僕」、二人称「君」。賢い少年風口調で最高潮時のみ「！」を使用。"
   }
 }
 
@@ -2190,6 +2247,44 @@ body {
     "visual": "オレンジのショートボブに派手なマフラーとゴーグル",
     "personality": "天真爛漫で正義感の塊なヒーロー気質。挫折を知らない純粋な天才肌で壁天井を走る三次元アクロバット。",
     "voice": "一人称「ボク」、二人称「キミ」。元気で少し生意気な少年風口調。"
+  }
+}
+
+
+===== FILE: db/characters/sorai.json =====
+{
+  "id": "sorai",
+  "name": "蒼雷",
+  "callName": "蒼雷",
+  "active": true,
+  "tags": ["前衛", "格闘"],
+  "stats": { "melee": 96, "ranged": 70, "mobility": 88, "sense": 85, "tactics": 78 },
+  "pf": { "pr": 120, "pf": 100, "feeler": 15 },
+  "gears": ["alabaster", "noir"],
+  "skills": ["body_strength", "pf_superconduct", "inner_burst", "extreme_vision", "power_throw"],
+  "profile": {
+    "visual": "青い蓬髪と深い顔傷・バンデージのカンフースーツ",
+    "personality": "無駄口と馴れ合いを嫌う寡黙ストイックな孤高拳法家。発勁と指向性ノワール破壊を操る。",
+    "voice": "一人称「俺」、二人称「貴様」または呼び捨て。抑揚を排した低く短く苛烈な口調。"
+  }
+}
+
+
+===== FILE: db/characters/techna.json =====
+{
+  "id": "techna",
+  "name": "テクナ・ノーベンバーズ〔Dr.テクナ〕",
+  "callName": "テクナ",
+  "active": true,
+  "tags": ["後衛", "参謀"],
+  "stats": { "melee": 78, "ranged": 85, "mobility": 82, "sense": 92, "tactics": 96 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 20 },
+  "gears": ["vulture:3", "motor_gale"],
+  "skills": ["wide_feeler", "data_analysis", "tactical_eye", "rhetoric", "peak_flow"],
+  "profile": {
+    "visual": "青髪ショートに丸眼鏡と白衣カーディガン",
+    "personality": "他者を実験対象か助手扱いする生意気な飛び級天才少女。未知の現象や強敵に興奮するマッド気質。",
+    "voice": "一人称「ボク」、二人称「キミ」。理路整然かつ小馬鹿にした敬語口調。"
   }
 }
 

@@ -42,10 +42,31 @@
     "active": true
   },
   {
+    "id": "kokuma",
+    "file": "kokuma.json",
+    "name": "告真",
+    "callName": "告真",
+    "active": true
+  },
+  {
+    "id": "maynard",
+    "file": "maynard.json",
+    "name": "メイナード・アイアンサイド",
+    "callName": "メイナード",
+    "active": true
+  },
+  {
     "id": "natsu",
     "file": "natsu.json",
     "name": "柏木 ナツ",
     "callName": "ナツ",
+    "active": true
+  },
+  {
+    "id": "red",
+    "file": "red.json",
+    "name": "レッド・アンタレス",
+    "callName": "レッド",
     "active": true
   },
   {
@@ -67,6 +88,20 @@
     "file": "shany.json",
     "name": "シャニー・ブレイザー",
     "callName": "シャニー",
+    "active": true
+  },
+  {
+    "id": "sorai",
+    "file": "sorai.json",
+    "name": "蒼雷",
+    "callName": "蒼雷",
+    "active": true
+  },
+  {
+    "id": "techna",
+    "file": "techna.json",
+    "name": "テクナ・ノーベンバーズ〔Dr.テクナ〕",
+    "callName": "テクナ",
     "active": true
   },
   {
