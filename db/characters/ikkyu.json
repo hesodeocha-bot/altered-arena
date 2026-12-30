@@ -1,0 +1,16 @@
+{
+  "id": "ikkyu",
+  "name": "一球・アストロ",
+  "callName": "一球",
+  "active": true,
+  "tags": ["遊撃", "投擲"],
+  "stats": { "melee": 86, "ranged": 85, "mobility": 82, "sense": 84, "tactics": 84 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 15 },
+  "gears": ["wolf_fang", "nova", "alabaster"],
+  "skills": ["extreme_vision", "adversity_burn", "astro_pitch", "power_throw"],
+  "profile": {
+    "visual": "目深キャップにアイブラックのユニフォーム姿",
+    "personality": "寡黙実直で規律とフェアプレーを重んじ逆境で燃える野球部再興志願の主将気質。バット打ち返し・グローブ捕球・剛速魔球。",
+    "voice": "一人称「俺」、二人称「あんた」。私見を挟まず事実のみを低く短く重厚に語る口調。"
+  }
+}
