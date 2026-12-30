@@ -21,6 +21,20 @@
     "active": true
   },
   {
+    "id": "apollonius",
+    "file": "apollonius.json",
+    "name": "アポロニウス・アレキサンダー",
+    "callName": "アポロニウス",
+    "active": true
+  },
+  {
+    "id": "eclair",
+    "file": "eclair.json",
+    "name": "エクレール・ハチマン",
+    "callName": "エクレール",
+    "active": true
+  },
+  {
     "id": "harman",
     "file": "harman.json",
     "name": "ハーマン・モス",

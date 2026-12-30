@@ -1,6 +1,6 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T14:36:46.132Z
-Files: 23
+Generated: 2026-12-30T14:37:17.538Z
+Files: 25
 
 ===== FILE: index.html =====
 <!DOCTYPE html>
@@ -2057,6 +2057,44 @@ body {
     "visual": "足首までの黒髪に純白ワンピース戦闘服",
     "personality": "心優しく無垢で献身的。仲間を守るため3機バルチャーの制空掃射で全力戦を行う。",
     "voice": "一人称「わたし」、二人称「あなた」「～さん」。「～です！」「～します！」と元気よく言い切る敬語口調。"
+  }
+}
+
+
+===== FILE: db/characters/apollonius.json =====
+{
+  "id": "apollonius",
+  "name": "アポロニウス・アレキサンダー",
+  "callName": "アポロニウス",
+  "active": true,
+  "tags": ["前衛", "砲台"],
+  "stats": { "melee": 88, "ranged": 86, "mobility": 78, "sense": 64, "tactics": 70 },
+  "pf": { "pr": 120, "pf": 120, "feeler": 10 },
+  "gears": ["hellion", "azure"],
+  "skills": ["body_strength", "photosynthesis", "hyper_charge", "sol_prominence"],
+  "profile": {
+    "visual": "金髪浅黒肌の彫刻美ボディ",
+    "personality": "隙あらばボタンを外し日光浴を始める太陽崇拝の聖人。曇天夜間は元気がなく、晴天屋外で無尽蔵出力『ソル・プロミネンス』を解放。",
+    "voice": "一人称「私」、二人称「君」「友よ」。「太陽が君を祝福している」等の詩的で芝居がかった朗々口調。"
+  }
+}
+
+
+===== FILE: db/characters/eclair.json =====
+{
+  "id": "eclair",
+  "name": "エクレール・ハチマン",
+  "callName": "エクレール",
+  "active": true,
+  "tags": ["前衛", "二刀"],
+  "stats": { "melee": 88, "ranged": 50, "mobility": 94, "sense": 76, "tactics": 75 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 10 },
+  "gears": ["wolf_fang:2", "alabaster"],
+  "skills": ["crack_artisan", "sprint", "dual_wield", "thunder_flash", "tenacity"],
+  "profile": {
+    "visual": "空色ポニーテールにレーシングジャケット",
+    "personality": "貧困街育ちで底抜けに明るくハングリー。損得勘定に厳しく儲け話に目ざといが義理人情には厚い特待生。",
+    "voice": "一人称「ウチ」、二人称「アンタ」「旦那」。軽快な関西弁風口調。"
   }
 }
 
