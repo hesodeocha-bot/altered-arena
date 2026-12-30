@@ -1,0 +1,16 @@
+{
+  "id": "hina",
+  "name": "ヒナ・イエスタデイ",
+  "callName": "ヒナ",
+  "active": true,
+  "tags": ["後衛", "星将"],
+  "stats": { "melee": 50, "ranged": 96, "mobility": 90, "sense": 91, "tactics": 85 },
+  "pf": { "pr": 80, "pf": 150, "feeler": 20 },
+  "gears": ["vulture:4", "hyperion"],
+  "skills": ["wide_feeler", "seamless", "sprint", "peak_flow"],
+  "profile": {
+    "visual": "華奢なアッシュブロンドにリボンタイとロングスカート",
+    "personality": "人形のように静かだが過酷な逆境と敗北の淵に歓喜するマゾヒスト。予定調和を退屈がり自ら劣勢を選ぶ高高度スナイパー。前年度星将『エクセルサス』。",
+    "voice": "一人称「私」、二人称「あなた」。吐息のように静かで柔らかい中性口調。"
+  }
+}
