@@ -1,5 +1,5 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T15:38:50.919Z
+Generated: 2026-12-30T15:39:34.139Z
 Files: 52
 
 ===== FILE: index.html =====
@@ -1488,6 +1488,8 @@ body {
 .unit-a, .unit-b, .order-chip, .quote-speaker-badge[data-unit] {
   cursor: help;
 }
+.ev-row.type-trap { border-left: 3px solid #b45309; background: #fffbeb; }
+.ev-badge.trap { background: #b45309; color: #fff; }
 
 
 ===== FILE: rules/core.md =====
