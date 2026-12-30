@@ -33,5 +33,12 @@
     "name": "柏木 ナツ",
     "callName": "ナツ",
     "active": true
+  },
+  {
+    "id": "rio",
+    "file": "rio.json",
+    "name": "リオ・アーモンド",
+    "callName": "リオ",
+    "active": true
   }
 ]
