@@ -1,0 +1,16 @@
+{
+  "id": "maynard",
+  "name": "メイナード・アイアンサイド",
+  "callName": "メイナード",
+  "active": true,
+  "tags": ["重装", "火力"],
+  "stats": { "melee": 80, "ranged": 88, "mobility": 65, "sense": 62, "tactics": 86 },
+  "pf": { "pr": 150, "pf": 150, "feeler": 5 },
+  "gears": ["cascade", "hedgehog", "murakumo", "cobra"],
+  "skills": ["ultra_hard_pr", "high_output_pf", "body_strength", "dual_shot", "hawk_eye"],
+  "profile": {
+    "visual": "金髪オールバックにティアドロップ眼鏡の筋肉要塞",
+    "personality": "見た目に反して極めて理知的かつ神経質で非効率を許さない研究者。「筋肉と計算は裏切らない」が持論の戦争屋。",
+    "voice": "一人称「私」、二人称「You」。日本語にネイティブ英単語を混ぜる低い声音の口調。"
+  }
+}
