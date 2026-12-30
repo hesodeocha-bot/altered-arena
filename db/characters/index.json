@@ -26,5 +26,12 @@
     "name": "ハーマン・モス",
     "callName": "ハーマン",
     "active": true
+  },
+  {
+    "id": "natsu",
+    "file": "natsu.json",
+    "name": "柏木 ナツ",
+    "callName": "ナツ",
+    "active": true
   }
 ]
