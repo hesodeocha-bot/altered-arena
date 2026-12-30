@@ -1,5 +1,5 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T16:14:29.724Z
+Generated: 2026-12-30T16:16:30.705Z
 Files: 52
 
 ===== FILE: index.html =====
@@ -1964,8 +1964,8 @@ body {
   { "id": "marionette", "name": "マリオネット", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 12, "pfMode": "add", "require": "ハスラー攻撃命中直後", "summary": "命中対象を任意方向の空きマス（または場外）へ2マス強制移動させる。" },
   { "id": "assault_aim", "name": "アサルトエイム", "origin": "gear", "timing": "ATTACK_MOD", "stackable": true, "pfCost": 10, "pfMode": "add", "require": "白兵主攻撃との併用時（1T1回）", "summary": "格納中のこの銃器を高速ドローして追加射撃し、即座に元の装備へ戻す。" },
   { "id": "smash", "name": "スマッシュ", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "攻撃命中時（任意）", "summary": "対象を攻撃方向へ1～2マス強制移動。遮蔽物激突時は追加ダメージ+15。" },
-  { "id": "terrain_break", "name": "地形破壊", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "対応ギア攻撃・起爆時（任意）", "summary": "対象マスと周囲1マスの遮蔽・高台・設置罠を平地化（破壊可能タグ時は崩落+5）。" },
-  { "id": "armor_break", "name": "装甲破砕", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "攻撃命中時（任意）", "summary": "対象のガード軽減効果および各種ダメージ軽減効果をすべて半減。" },
+  { "id": "terrain_break", "name": "地形破壊", "origin": "gear", "timing": "ATTACK_MOD", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "対応ギアの攻撃・起爆時（常時適用）", "summary": "対象マスと周囲1マスの遮蔽・高台・設置罠を平地化（破壊可能タグ時は崩落+5）。" },
+  { "id": "armor_break", "name": "装甲破砕", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "攻撃命中時（常時適用）", "summary": "対象のガード軽減効果および各種ダメージ軽減効果をすべて半減。" },
   { "id": "kick_away", "name": "キックアウェイ", "origin": "gear", "timing": "ON_HIT", "stackable": true, "pfCost": 0, "pfMode": "free", "require": "モーターゲイル命中直後（任意）", "summary": "反動と噴射で即座に2マスまでの空きマスへ移動（高台コスト1・遮蔽跳躍可）。" }
 ]
 
