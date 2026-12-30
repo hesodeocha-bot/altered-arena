@@ -5,6 +5,10 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: auto-index
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -158,5 +162,6 @@ jobs:
             echo "No generated changes."
           else
             git commit -m "chore: auto-update indexes and bundle [skip ci]"
+            git pull --rebase origin main
             git push
           fi
