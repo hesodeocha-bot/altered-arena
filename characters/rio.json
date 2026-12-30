@@ -1,0 +1,16 @@
+{
+  "id": "rio",
+  "name": "リオ・アーモンド",
+  "callName": "リオ",
+  "active": true,
+  "tags": ["遊撃", "エース"],
+  "stats": { "melee": 78, "ranged": 88, "mobility": 86, "sense": 74, "tactics": 76 },
+  "pf": { "pr": 100, "pf": 120, "feeler": 10 },
+  "gears": ["hellion", "thunderbolt"],
+  "skills": ["pf_cycle", "seamless", "run_and_gun", "hyper_charge"],
+  "profile": {
+    "visual": "黄金長髪にサファイア碧眼、白と青のタイトなサイバードレス",
+    "personality": "自らを選ばれた器と信じる完璧主義の勝ち気。曲芸射撃と高出力プラズマで中距離を制圧。",
+    "voice": "一人称「私」、二人称「君」または呼び捨て。「～わね」「～よ」とキッパリ語る勝ち気な女性口調。"
+  }
+}
