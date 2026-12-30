@@ -1,0 +1,16 @@
+{
+  "id": "draven",
+  "name": "ドレイヴン・アルバス",
+  "callName": "ドレイヴン",
+  "active": true,
+  "tags": ["前衛", "隠密"],
+  "stats": { "melee": 88, "ranged": 74, "mobility": 85, "sense": 78, "tactics": 76 },
+  "pf": { "pr": 100, "pf": 120, "feeler": 10 },
+  "gears": ["hellion", "noir"],
+  "skills": ["pf_superconduct", "ghost_master", "black_blade"],
+  "profile": {
+    "visual": "腰までの黒髪に家紋刺繍の黒外套",
+    "personality": "無口で説明不足だが他者への配慮と情には厚い孤児。黒い三日月光刃とチャクラム時間差攻撃。",
+    "voice": "一人称「俺」、二人称「お前」。単語の羅列に近い極短文口調。"
+  }
+}
