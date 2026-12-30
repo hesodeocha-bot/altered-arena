@@ -1,0 +1,16 @@
+{
+  "id": "eclair",
+  "name": "エクレール・ハチマン",
+  "callName": "エクレール",
+  "active": true,
+  "tags": ["前衛", "二刀"],
+  "stats": { "melee": 88, "ranged": 50, "mobility": 94, "sense": 76, "tactics": 75 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 10 },
+  "gears": ["wolf_fang:2", "alabaster"],
+  "skills": ["crack_artisan", "sprint", "dual_wield", "thunder_flash", "tenacity"],
+  "profile": {
+    "visual": "空色ポニーテールにレーシングジャケット",
+    "personality": "貧困街育ちで底抜けに明るくハングリー。損得勘定に厳しく儲け話に目ざといが義理人情には厚い特待生。",
+    "voice": "一人称「ウチ」、二人称「アンタ」「旦那」。軽快な関西弁風口調。"
+  }
+}
