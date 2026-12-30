@@ -1,0 +1,16 @@
+{
+  "id": "devilina",
+  "name": "デビリーナ・コルテス",
+  "callName": "デビリーナ",
+  "active": true,
+  "tags": ["遊撃", "支援"],
+  "stats": { "melee": 87, "ranged": 89, "mobility": 78, "sense": 96, "tactics": 91 },
+  "pf": { "pr": 120, "pf": 120, "feeler": 10 },
+  "gears": ["bison", "cobra"],
+  "skills": ["high_output_pf", "rhetoric", "comrade_spirit"],
+  "profile": {
+    "visual": "鮮やかな深紅のウェーブヘアのボンテージ美女",
+    "personality": "豊満なプロポーションを揺らす尊大な悪のカリスマ気取り。実際は卑劣さを嫌い悪の美学を貫く快人物。",
+    "voice": "一人称「私」、二人称「貴方」。高笑い混じりの艶っぽい勝ち気な女口調。"
+  }
+}
