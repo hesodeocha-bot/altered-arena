@@ -1,0 +1,16 @@
+{
+  "id": "sarayashiki",
+  "name": "皿屋敷 小平次",
+  "callName": "皿屋敷",
+  "active": true,
+  "tags": ["後衛", "参謀"],
+  "stats": { "melee": 58, "ranged": 86, "mobility": 66, "sense": 80, "tactics": 92 },
+  "pf": { "pr": 80, "pf": 150, "feeler": 15 },
+  "gears": ["murakumo", "valiant"],
+  "skills": ["frail", "curve_aptitude", "adversity_burn", "tenacity", "hawk_eye"],
+  "profile": {
+    "visual": "白髪乱れ髪と鋭利な狐目の黒詰襟マント",
+    "personality": "自己愛強い冷血漢。先天性膠原病を服薬で抑え超越者化を渇望。幻影爆撃網と八卦反射、長期戦に弱い。",
+    "voice": "一人称「俺様」、二人称「貴様」。高圧的で最も酷薄な台詞の文末に「♡」が付く口調。笑い声「くっくっく」。"
+  }
+}
