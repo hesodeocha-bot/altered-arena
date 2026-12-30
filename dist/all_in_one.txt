@@ -1,6 +1,6 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T14:36:20.009Z
-Files: 22
+Generated: 2026-12-30T14:36:46.132Z
+Files: 23
 
 ===== FILE: index.html =====
 <!DOCTYPE html>
@@ -2133,6 +2133,25 @@ body {
     "visual": "黄金長髪にサファイア碧眼、白と青のタイトなサイバードレス",
     "personality": "自らを選ばれた器と信じる完璧主義の勝ち気。曲芸射撃と高出力プラズマで中距離を制圧。",
     "voice": "一人称「私」、二人称「君」または呼び捨て。「～わね」「～よ」とキッパリ語る勝ち気な女性口調。"
+  }
+}
+
+
+===== FILE: db/characters/shany.json =====
+{
+  "id": "shany",
+  "name": "シャニー・ブレイザー",
+  "callName": "シャニー",
+  "active": true,
+  "tags": ["前衛", "高機動"],
+  "stats": { "melee": 86, "ranged": 45, "mobility": 92, "sense": 66, "tactics": 64 },
+  "pf": { "pr": 100, "pf": 120, "feeler": 10 },
+  "gears": ["motor_gale", "crocodile"],
+  "skills": ["pf_superconduct", "sprint", "adversity_burn", "peak_flow"],
+  "profile": {
+    "visual": "オレンジのショートボブに派手なマフラーとゴーグル",
+    "personality": "天真爛漫で正義感の塊なヒーロー気質。挫折を知らない純粋な天才肌で壁天井を走る三次元アクロバット。",
+    "voice": "一人称「ボク」、二人称「キミ」。元気で少し生意気な少年風口調。"
   }
 }
 

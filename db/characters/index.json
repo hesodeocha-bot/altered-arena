@@ -49,6 +49,13 @@
     "active": true
   },
   {
+    "id": "shany",
+    "file": "shany.json",
+    "name": "シャニー・ブレイザー",
+    "callName": "シャニー",
+    "active": true
+  },
+  {
     "id": "weatherby",
     "file": "weatherby.json",
     "name": "ウェザビィ・マイナン",
