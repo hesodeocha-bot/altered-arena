@@ -1,0 +1,16 @@
+{
+  "id": "red",
+  "name": "レッド・アンタレス",
+  "callName": "レッド",
+  "active": true,
+  "tags": ["前衛", "エース"],
+  "stats": { "melee": 95, "ranged": 90, "mobility": 92, "sense": 82, "tactics": 85 },
+  "pf": { "pr": 120, "pf": 150, "feeler": 15 },
+  "gears": ["hellion"],
+  "skills": ["high_output_pf", "handicap_habit", "ashes", "hyper_charge", "adversity_burn"],
+  "profile": {
+    "visual": "真紅のツインテールと機動重視レオタード",
+    "personality": "落ち着いた物腰ながら熱い闘争を愛し強敵や逆境に艶っぽく興奮する戦闘狂。熱や燃焼の語彙を好み自らハンデを背負う。『ヘリオポリス機関』出身。",
+    "voice": "一人称「僕」、二人称「君」。賢い少年風口調で最高潮時のみ「！」を使用。"
+  }
+}
