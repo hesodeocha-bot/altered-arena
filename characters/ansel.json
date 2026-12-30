@@ -1,0 +1,16 @@
+{
+  "id": "ansel",
+  "name": "アンセル・アルタイル",
+  "callName": "アンセル",
+  "active": true,
+  "tags": ["後衛", "飛行"],
+  "stats": { "melee": 78, "ranged": 86, "mobility": 94, "sense": 88, "tactics": 75 },
+  "pf": { "pr": 80, "pf": 120, "feeler": 20 },
+  "gears": ["vixen", "vulture:3"],
+  "skills": ["wide_feeler", "seamless", "sprint"],
+  "profile": {
+    "visual": "足首までの黒髪に純白ワンピース戦闘服",
+    "personality": "心優しく無垢で献身的。仲間を守るため3機バルチャーの制空掃射で全力戦を行う。",
+    "voice": "一人称「わたし」、二人称「あなた」「～さん」。「～です！」「～します！」と元気よく言い切る敬語口調。"
+  }
+}
