@@ -5,5 +5,12 @@
     "name": "アキラ・バートン",
     "callName": "アキラ",
     "active": true
+  },
+  {
+    "id": "alonzo",
+    "file": "alonzo.json",
+    "name": "アロンゾ・クサナギ",
+    "callName": "アロンゾ",
+    "active": true
   }
 ]
