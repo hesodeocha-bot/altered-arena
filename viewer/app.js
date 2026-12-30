@@ -149,12 +149,19 @@
     };
   }
 
+  function extractJsonString(input) {
+    const s = String(input || "").trim();
+    const start = s.indexOf("{");
+    const end = s.lastIndexOf("}");
+    if (start === -1 || end === -1 || end <= start) return s;
+    return s.slice(start, end + 1);
+  }
+
   $("togglePasteBtn").onclick = () => $("pasteArea").classList.toggle("hidden");
   $("clearJsonBtn").onclick = () => { $("jsonInput").value = ""; $("jsonErr").textContent = ""; };
   $("playJsonBtn").onclick = () => {
     try {
-      let raw = $("jsonInput").value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-      CURRENT_MATCH = JSON.parse(raw);
+      CURRENT_MATCH = JSON.parse(extractJsonString($("jsonInput").value));
       ACTIVE_TURN = "all";
       $("jsonErr").textContent = "";
       $("pasteArea").classList.add("hidden");
@@ -341,6 +348,26 @@
   };
   const cellCls = t => ({ "..": "t-plain", "##": "t-wall", "^^": "t-high", "~~": "t-gimmick", "XX": "t-out", "@@": "t-smoke", "!!": "t-trap" }[t] || "t-plain");
 
+  function applyOverlays(grid, overlays) {
+    Object.entries(overlays || {}).forEach(([k, v]) => {
+      if (/^[A-H][1-8]$/.test(k) && typeof v === "string") {
+        // 形式A: { "D2": "!!" }
+        const cm = k.match(/^([A-H])([1-8])$/);
+        grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = v;
+      } else if (Array.isArray(v)) {
+        // 形式B: { "!!": ["D2", "E2"] }
+        v.forEach(c => {
+          const cm = String(c).match(/^([A-H])([1-8])$/);
+          if (cm) grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = k;
+        });
+      } else if (typeof v === "string" && /^[A-H][1-8]$/.test(v)) {
+        // 形式C: { "!!": "D2" }
+        const cm = v.match(/^([A-H])([1-8])$/);
+        grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = k;
+      }
+    });
+  }
+
   function renderReplay() {
     const root = $("replayContainer");
     const m = CURRENT_MATCH;
@@ -376,6 +403,8 @@
         const cur = byId[id];
         if (!base && !prev && !cur) return null;
         const down = Boolean(cur?.down || (cur?.pr != null && cur.pr <= 0) || prev?.down);
+        const rawSt = cur?.states !== undefined ? cur.states : (cur?.state !== undefined ? cur.state : (prev?.state ?? "平常"));
+        const stateStr = Array.isArray(rawSt) ? (rawSt.length ? rawSt.join(", ") : "平常") : (rawSt || "平常");
         return {
           id,
           name: base?.name || id,
@@ -386,7 +415,7 @@
           pf: cur?.pf ?? prev?.pf ?? base?.pf ?? 100,
           maxPf: base?.pf ?? 100,
           equipped: cur?.equipped ?? prev?.equipped ?? "",
-          state: down ? "脱落" : (cur?.state ?? prev?.state ?? "平常"),
+          state: down ? "脱落" : stateStr,
           down
         };
       }).filter(Boolean);
@@ -403,22 +432,18 @@
           return cols.slice(0, 8);
         });
         destroyed.forEach(c => {
-          const cm = c.match(/^([A-H])([1-8])$/);
+          const cm = String(c).match(/^([A-H])([1-8])$/);
           if (cm) grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = "..";
         });
-        Object.entries(lastOverlays || {}).forEach(([tok, coords]) => {
-          (coords || []).forEach(c => {
-            const cm = c.match(/^([A-H])([1-8])$/);
-            if (cm) grid[Number(cm[2]) - 1]["ABCDEFGH".indexOf(cm[1])] = tok;
-          });
-        });
+        applyOverlays(grid, lastOverlays);
+
         const unitAt = {};
         stats.forEach(s => { if (!s.down) unitAt[s.pos] = s.id; });
 
         const svgLines = (t.moves || []).map(mv => {
           const pts = (mv.path || []).map(coordXY).filter(Boolean);
           if (pts.length < 2) return "";
-          const col = mv.id.startsWith("A") ? "#00e0ff" : "#ff5a1f";
+          const col = mv.id.startsWith("A") ? "#45d1e8" : "#f27846";
           return `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="14 8" opacity="0.85"/>`;
         }).join("");
 
@@ -467,10 +492,11 @@
                   ${l.prep ? `<div class="db-meta">準備: ${fmtText(l.prep)}</div>` : ""}
                   ${qHtml(pre)}
                   ${(l.events || []).map(ev => {
+                    const ty = ev.under ? "under" : (ev.type || "act");
+                    if (ty === "down") return `<div class="sys-voice">${esc(ev.text || "")}</div>`;
                     const lines = String(ev.text || "").split(/\r?\n/).filter(Boolean);
                     const head = lines[0] || "";
                     const body = lines.slice(1);
-                    const ty = ev.under ? "under" : (ev.type || "act");
                     return `<div class="ev">
                       <div class="ev-head"><span class="ev-tag ${esc(ty)}">${esc(ty.toUpperCase())}</span><span class="ev-title">${fmtText(head)}</span>${ev.pf ? `<span class="pf-pill">${esc(ev.pf)}</span>` : ""}</div>
                       ${body.length ? `<div class="ev-body">${body.map((b, i) => `<div class="${i === body.length - 1 ? "ev-res" : ""}">${fmtText(b)}</div>`).join("")}</div>` : ""}
@@ -480,7 +506,7 @@
                   ${l.voice ? `<div class="sys-voice">${esc(l.voice)}</div>` : ""}
                 </div>`;
               }).join("")}
-              ${t.endPhase ? `<div class="end-box"><strong>END PHASE</strong>${t.endPhase.gimmick ? `<div>${fmtText(t.endPhase.gimmick)}</div>` : ""}${(t.endPhase.pfRecovery || []).length ? `<div class="stat-mini">${t.endPhase.pfRecovery.map(r => `<span class="stat-pill">${esc(r.id)} +${r.gain} (${r.after})</span>`).join("")}</div>` : ""}</div>` : ""}
+              ${t.endPhase && (t.endPhase.gimmick || (t.endPhase.pfRecovery || []).length) ? `<div class="end-box"><strong>END PHASE</strong>${t.endPhase.gimmick ? `<div>${fmtText(t.endPhase.gimmick)}</div>` : ""}${(t.endPhase.pfRecovery || []).length ? `<div class="stat-mini">${t.endPhase.pfRecovery.map(r => `<span class="stat-pill">${esc(r.id)} +${r.gain} (${r.after})</span>`).join("")}</div>` : ""}</div>` : ""}
               ${t.commentary ? `<div class="commentary">${fmtText(t.commentary)}</div>` : ""}
             </div>
           </div>
