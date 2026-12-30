@@ -1,0 +1,16 @@
+{
+  "id": "tiger",
+  "name": "タイガー・ベルンシュタイン",
+  "callName": "タイガー",
+  "active": true,
+  "tags": ["遊撃", "参謀"],
+  "stats": { "melee": 85, "ranged": 82, "mobility": 78, "sense": 90, "tactics": 95 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 20 },
+  "gears": ["wolf_fang", "nova"],
+  "skills": ["wide_feeler", "tactical_eye", "crack_artisan", "rhetoric", "power_throw"],
+  "profile": {
+    "visual": "銀髪姫カットにタイトなスリーピーススーツ",
+    "personality": "徹底した成果主義の高圧教官で架空の最難関「東大」合格を掲げる。攻撃中に5教科一問一答や数式を連呼する元星将メンバー。",
+    "voice": "一人称「私」、二人称「貴様」「生徒」。男勝りの早口で偏差値・合否を言い渡す採点口調。"
+  }
+}
