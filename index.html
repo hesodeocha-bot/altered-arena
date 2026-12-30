@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALTERED ARENA // 星励演武 v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./viewer/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-tag">STARLIT ARENA SYSTEM</div>
+      <h1 class="brand-title">ALTERED ARENA <span id="dbVersionBadge" class="ver-badge">v--</span></h1>
+    </div>
+    <nav class="main-tabs" id="mainTabs">
+      <button class="main-tab active" data-view="replay">REPLAY</button>
+      <button class="main-tab" data-view="prompt">PROMPT</button>
+      <button class="main-tab" data-view="db">DATABASE</button>
+    </nav>
+  </header>
+  <div class="hazard-stripe"></div>
+
+  <main class="shell">
+    <div id="loadError" class="alert-box hidden"></div>
+
+    <!-- REPLAY VIEW -->
+    <section id="view-replay" class="view active">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">MATCH LOADER</span>
+          <div class="row-gap">
+            <select id="archiveSelect" class="ctrl">
+              <option value="">アーカイブから選択...</option>
+            </select>
+            <button id="togglePasteBtn" class="btn">JSON貼付</button>
+          </div>
+        </div>
+        <div id="pasteArea" class="paste-area hidden">
+          <textarea id="jsonInput" class="textarea" placeholder="AI Studioが出力した試合JSONをそのまま貼り付けてください（コードブロック```json付きでもOK）"></textarea>
+          <div class="row-gap">
+            <button id="playJsonBtn" class="btn btn-acid">リプレイ再生</button>
+            <button id="clearJsonBtn" class="btn">クリア</button>
+          </div>
+          <div id="jsonErr" class="err-text"></div>
+        </div>
+      </div>
+      <div id="replayContainer"></div>
+    </section>
+
+    <!-- PROMPT BUILDER VIEW -->
+    <section id="view-prompt" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">PROMPT GENERATOR // AI STUDIO</span>
+          <div class="row-gap">
+            <button id="randMatchBtn" class="btn">ランダム選出</button>
+            <button id="resetMatchBtn" class="btn">リセット</button>
+          </div>
+        </div>
+        <p class="muted-note">出場する6人とエリアを選ぶと、<strong>その6人が使う武器・スキル・タグだけを自動抽出</strong>して最新ルールと結合します。</p>
+
+        <div class="builder-grid">
+          <div class="team-box team-a-box">
+            <div class="team-box-head">
+              <span>SQUAD A</span>
+              <input id="teamAName" class="ctrl" value="スクワッドA" placeholder="スクワッドA名">
+            </div>
+            <div id="pickTeamA" class="char-pick-grid"></div>
+          </div>
+
+          <div class="team-box team-b-box">
+            <div class="team-box-head">
+              <span>SQUAD B</span>
+              <input id="teamBName" class="ctrl" value="スクワッドB" placeholder="スクワッドB名">
+            </div>
+            <div id="pickTeamB" class="char-pick-grid"></div>
+          </div>
+        </div>
+
+        <div class="arena-row">
+          <label class="field-label">ARENA</label>
+          <select id="arenaSelect" class="ctrl"></select>
+          <input id="matchMemo" class="ctrl flex1" placeholder="任意：演出指示・天候指定など">
+        </div>
+
+        <div class="copy-bar">
+          <button id="copyFullPromptBtn" class="btn btn-acid">フルプロンプトをコピー（通常用）</button>
+          <button id="copySysPromptBtn" class="btn">共通部のみコピー（System Instructions）</button>
+          <button id="copyCardPromptBtn" class="btn">差分のみコピー（対戦カード＋6人）</button>
+        </div>
+        <div id="copyStatus" class="copy-status"></div>
+        <textarea id="promptPreview" class="textarea tall" readonly placeholder="ここに生成結果が表示されます（コピー失敗時はここから手動コピーできます）"></textarea>
+      </div>
+    </section>
+
+    <!-- DATABASE VIEW -->
+    <section id="view-db" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">MASTER DATABASE (SSOT)</span>
+          <div class="sub-tabs" id="dbTabs">
+            <button class="sub-tab active" data-db="skills">SKILLS</button>
+            <button class="sub-tab" data-db="gears">GEARS</button>
+            <button class="sub-tab" data-db="characters">CHARACTERS</button>
+            <button class="sub-tab" data-db="arenas">ARENAS</button>
+            <button class="sub-tab" data-db="states">STATES</button>
+          </div>
+        </div>
+        <div id="dbFilters" class="filter-bar"></div>
+        <div id="dbContainer" class="db-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="infoPopup" class="popup hidden"></div>
+  <script src="./viewer/app.js"></script>
+</body>
+</html>
