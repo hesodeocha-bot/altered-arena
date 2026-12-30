@@ -1,0 +1,141 @@
+name: Validate DB & Rebuild Indexes
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-validate:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate JSON & Rebuild Indexes
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          const readJson = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+          const errors = [];
+
+          // 1. Validate core DB files
+          const tags = readJson('db/tags.json');
+          const arenas = readJson('db/arenas.json');
+          const gears = readJson('db/gears.json');
+          const version = readJson('db/version.json');
+          const skillFiles = ['common.json', 'gear.json', 'personal.json'];
+          const skills = [];
+          for (const f of skillFiles) {
+            const p = path.join('db/skills', f);
+            if (fs.existsSync(p)) skills.push(...readJson(p));
+          }
+
+          const tagIds = new Set(tags.map(t => t.id));
+          const skillIds = new Set(skills.map(s => s.id));
+          const gearIds = new Set(gears.map(g => g.id));
+          const validTimings = new Set(['PASSIVE','PRE_TURN','FREE','MOVE','ACTION','ATTACK_MOD','ON_HIT','REACTION','ON_FATAL']);
+
+          // Check skills
+          const seenSkills = new Set();
+          for (const s of skills) {
+            if (!s.id || !s.name) errors.push(`Skill missing id/name: ${JSON.stringify(s)}`);
+            if (seenSkills.has(s.id)) errors.push(`Duplicate skill id: ${s.id}`);
+            seenSkills.add(s.id);
+            if (!validTimings.has(s.timing)) errors.push(`Invalid timing "${s.timing}" in skill ${s.id}`);
+            if (s.altTiming && !validTimings.has(s.altTiming)) errors.push(`Invalid altTiming "${s.altTiming}" in skill ${s.id}`);
+          }
+
+          // Check arenas -> tags
+          for (const a of arenas) {
+            for (const tid of (a.tags || [])) {
+              if (!tagIds.has(tid)) errors.push(`Arena ${a.id} references unknown tag: ${tid}`);
+            }
+          }
+
+          // Check gears -> skills
+          for (const g of gears) {
+            for (const sid of (g.skills || [])) {
+              if (!skillIds.has(sid)) errors.push(`Gear ${g.id} references unknown skill: ${sid}`);
+            }
+          }
+
+          // 2. Scan & validate characters -> rebuild db/characters/index.json
+          const charDir = 'db/characters';
+          fs.mkdirSync(charDir, { recursive: true });
+          const charFiles = fs.readdirSync(charDir)
+            .filter(f => f.endsWith('.json') && f !== 'index.json')
+            .sort();
+          const charIndex = [];
+          for (const f of charFiles) {
+            const p = path.join(charDir, f);
+            const c = readJson(p);
+            for (const gid of (c.gears || [])) {
+              const baseId = String(gid).split(':')[0];
+              if (!gearIds.has(baseId)) errors.push(`Char ${f} references unknown gear: ${baseId}`);
+            }
+            for (const sid of (c.skills || [])) {
+              if (!skillIds.has(sid)) errors.push(`Char ${f} references unknown skill: ${sid}`);
+            }
+            charIndex.push({
+              id: c.id,
+              file: f,
+              name: c.name,
+              callName: c.callName,
+              active: c.active !== false
+            });
+          }
+          fs.writeFileSync(path.join(charDir, 'index.json'), JSON.stringify(charIndex, null, 2) + '\n');
+
+          // 3. Scan matches -> rebuild matches/index.json
+          const matchDir = 'matches';
+          fs.mkdirSync(matchDir, { recursive: true });
+          const matchFiles = fs.readdirSync(matchDir)
+            .filter(f => f.endsWith('.json') && f !== 'index.json')
+            .sort()
+            .reverse();
+          const matchIndex = [];
+          for (const f of matchFiles) {
+            const p = path.join(matchDir, f);
+            const m = readJson(p);
+            matchIndex.push({
+              file: f,
+              date: m.date || f.slice(0, 8),
+              dbVersion: m.dbVersion || version.version,
+              teamA: m.teamA ? m.teamA.name : 'Team A',
+              teamB: m.teamB ? m.teamB.name : 'Team B',
+              arena: m.arena ? m.arena.name : '',
+              winner: m.result ? m.result.winner : ''
+            });
+          }
+          fs.writeFileSync(path.join(matchDir, 'index.json'), JSON.stringify(matchIndex, null, 2) + '\n');
+
+          if (errors.length) {
+            console.error('VALIDATION ERRORS:\n' + errors.map(e => ' - ' + e).join('\n'));
+            process.exit(1);
+          }
+          console.log(`OK! v${version.version} | tags:${tags.length} arenas:${arenas.length} gears:${gears.length} skills:${skills.length} chars:${charIndex.length} matches:${matchIndex.length}`);
+          EOF
+
+      - name: Commit updated index files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add db/characters/index.json matches/index.json
+          if git diff --cached --quiet; then
+            echo "No index changes."
+          else
+            git commit -m "chore: auto-update index files [skip ci]"
+            git push
+          fi
