@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 20
 
-      - name: Validate JSON & Rebuild Indexes
+      - name: Validate JSON, Rebuild Indexes & Bundle
         run: |
           node << 'EOF'
           const fs = require('fs');
@@ -47,7 +47,6 @@ jobs:
           const gearIds = new Set(gears.map(g => g.id));
           const validTimings = new Set(['PASSIVE','PRE_TURN','FREE','MOVE','ACTION','ATTACK_MOD','ON_HIT','REACTION','ON_FATAL']);
 
-          // Check skills
           const seenSkills = new Set();
           for (const s of skills) {
             if (!s.id || !s.name) errors.push(`Skill missing id/name: ${JSON.stringify(s)}`);
@@ -57,21 +56,19 @@ jobs:
             if (s.altTiming && !validTimings.has(s.altTiming)) errors.push(`Invalid altTiming "${s.altTiming}" in skill ${s.id}`);
           }
 
-          // Check arenas -> tags
           for (const a of arenas) {
             for (const tid of (a.tags || [])) {
               if (!tagIds.has(tid)) errors.push(`Arena ${a.id} references unknown tag: ${tid}`);
             }
           }
 
-          // Check gears -> skills
           for (const g of gears) {
             for (const sid of (g.skills || [])) {
               if (!skillIds.has(sid)) errors.push(`Gear ${g.id} references unknown skill: ${sid}`);
             }
           }
 
-          // 2. Scan & validate characters -> rebuild db/characters/index.json
+          // 2. Characters index & validation
           const charDir = 'db/characters';
           fs.mkdirSync(charDir, { recursive: true });
           const charFiles = fs.readdirSync(charDir)
@@ -79,8 +76,7 @@ jobs:
             .sort();
           const charIndex = [];
           for (const f of charFiles) {
-            const p = path.join(charDir, f);
-            const c = readJson(p);
+            const c = readJson(path.join(charDir, f));
             for (const gid of (c.gears || [])) {
               const baseId = String(gid).split(':')[0];
               if (!gearIds.has(baseId)) errors.push(`Char ${f} references unknown gear: ${baseId}`);
@@ -98,7 +94,7 @@ jobs:
           }
           fs.writeFileSync(path.join(charDir, 'index.json'), JSON.stringify(charIndex, null, 2) + '\n');
 
-          // 3. Scan matches -> rebuild matches/index.json
+          // 3. Matches index
           const matchDir = 'matches';
           fs.mkdirSync(matchDir, { recursive: true });
           const matchFiles = fs.readdirSync(matchDir)
@@ -107,8 +103,7 @@ jobs:
             .reverse();
           const matchIndex = [];
           for (const f of matchFiles) {
-            const p = path.join(matchDir, f);
-            const m = readJson(p);
+            const m = readJson(path.join(matchDir, f));
             matchIndex.push({
               file: f,
               date: m.date || f.slice(0, 8),
@@ -125,17 +120,43 @@ jobs:
             console.error('VALIDATION ERRORS:\n' + errors.map(e => ' - ' + e).join('\n'));
             process.exit(1);
           }
-          console.log(`OK! v${version.version} | tags:${tags.length} arenas:${arenas.length} gears:${gears.length} skills:${skills.length} chars:${charIndex.length} matches:${matchIndex.length}`);
+
+          // 4. Build single-file AI context bundle -> dist/all_in_one.txt
+          const bundleFiles = [];
+          const pushIfExists = p => { if (fs.existsSync(p)) bundleFiles.push(p); };
+          pushIfExists('index.html');
+          if (fs.existsSync('viewer')) {
+            fs.readdirSync('viewer').sort().forEach(f => pushIfExists(path.join('viewer', f)));
+          }
+          if (fs.existsSync('rules')) {
+            fs.readdirSync('rules').sort().forEach(f => pushIfExists(path.join('rules', f)));
+          }
+          ['db/version.json', 'db/tags.json', 'db/arenas.json', 'db/gears.json', 'db/states.json'].forEach(pushIfExists);
+          skillFiles.forEach(f => pushIfExists(path.join('db/skills', f)));
+          charFiles.forEach(f => pushIfExists(path.join(charDir, f)));
+
+          const chunks = [
+            `# Altered Arena Project Bundle (v${version.version})`,
+            `Generated: ${new Date().toISOString()}`,
+            `Files: ${bundleFiles.length}`
+          ];
+          for (const p of bundleFiles) {
+            chunks.push(`\n===== FILE: ${p} =====\n` + fs.readFileSync(p, 'utf8'));
+          }
+          fs.mkdirSync('dist', { recursive: true });
+          fs.writeFileSync('dist/all_in_one.txt', chunks.join('\n'));
+
+          console.log(`OK! v${version.version} | tags:${tags.length} arenas:${arenas.length} gears:${gears.length} skills:${skills.length} chars:${charIndex.length} matches:${matchIndex.length} bundle:${bundleFiles.length}files`);
           EOF
 
-      - name: Commit updated index files
+      - name: Commit updated generated files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add db/characters/index.json matches/index.json
+          git add db/characters/index.json matches/index.json dist/all_in_one.txt
           if git diff --cached --quiet; then
-            echo "No index changes."
+            echo "No generated changes."
           else
-            git commit -m "chore: auto-update index files [skip ci]"
+            git commit -m "chore: auto-update indexes and bundle [skip ci]"
             git push
           fi
