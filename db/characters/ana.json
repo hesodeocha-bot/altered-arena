@@ -1,0 +1,16 @@
+{
+  "id": "ana",
+  "name": "アナ・テンペスタ",
+  "callName": "アナ",
+  "active": true,
+  "tags": ["後衛", "狙撃"],
+  "stats": { "melee": 55, "ranged": 92, "mobility": 85, "sense": 95, "tactics": 92 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 20 },
+  "gears": ["hyperion", "vulture"],
+  "skills": ["wide_feeler", "future_sight", "data_analysis", "run_and_gun", "weather_forecast"],
+  "profile": {
+    "visual": "淡空色ストレートに黄色キャスタージャケット",
+    "personality": "快活な情報機械で戦況を低気圧や前線と同列の気象現象として客観分析。常に移動しながら狙撃する元星将メンバー。",
+    "voice": "一人称「私」、二人称「皆様」「～のエリア」。抑揚を崩さず天気予報フォーマットで告げるアナウンサー口調。"
+  }
+}
