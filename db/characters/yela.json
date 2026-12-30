@@ -1,0 +1,16 @@
+{
+  "id": "yela",
+  "name": "イェラ・ヴォルコフ",
+  "callName": "イェラ",
+  "active": true,
+  "tags": ["後衛", "狙撃"],
+  "stats": { "melee": 78, "ranged": 95, "mobility": 74, "sense": 94, "tactics": 88 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 20 },
+  "gears": ["hyperion", "wolf_fang"],
+  "skills": ["wide_feeler", "crack_artisan", "future_sight", "hawk_eye"],
+  "profile": {
+    "visual": "アッシュグレー長髪に厚手外套",
+    "personality": "極端に寡黙でローテンション。ガンマニアかつ「天才美少女スナイパー」自称のナルシスト。8割無駄口・2割慧眼のブラックジョーク。",
+    "voice": "一人称「私」、二人称「お前」。ボソボソと中性的で淡々とした口調。"
+  }
+}
