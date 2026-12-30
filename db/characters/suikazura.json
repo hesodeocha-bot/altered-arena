@@ -1,0 +1,16 @@
+{
+  "id": "suikazura",
+  "name": "忍冬",
+  "callName": "忍冬",
+  "active": true,
+  "tags": ["遊撃", "隠密"],
+  "stats": { "melee": 82, "ranged": 65, "mobility": 88, "sense": 83, "tactics": 82 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 10 },
+  "gears": ["noir", "nova", "hustler"],
+  "skills": ["extreme_vision", "ghost_master", "crack_artisan"],
+  "profile": {
+    "visual": "白髪ポニーテールに鎖帷子ベストと地下足袋",
+    "personality": "忍術劇画に傾倒し理想の主（スカウト）を探すくノ一ロール耽美主義者。不意打ち・遁法・騙し討ち無躊躇。",
+    "voice": "一人称「拙者」、二人称「主殿」「お主」。コミカルな忍者言葉だが致命打時は一切の感情と語気を殺す。"
+  }
+}
