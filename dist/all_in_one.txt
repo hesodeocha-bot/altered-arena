@@ -1,6 +1,6 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T14:50:38.510Z
-Files: 47
+Generated: 2026-12-30T14:51:13.031Z
+Files: 50
 
 ===== FILE: index.html =====
 <!DOCTYPE html>
@@ -2042,6 +2042,25 @@ body {
 }
 
 
+===== FILE: db/characters/ana.json =====
+{
+  "id": "ana",
+  "name": "アナ・テンペスタ",
+  "callName": "アナ",
+  "active": true,
+  "tags": ["後衛", "狙撃"],
+  "stats": { "melee": 55, "ranged": 92, "mobility": 85, "sense": 95, "tactics": 92 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 20 },
+  "gears": ["hyperion", "vulture"],
+  "skills": ["wide_feeler", "future_sight", "data_analysis", "run_and_gun", "weather_forecast"],
+  "profile": {
+    "visual": "淡空色ストレートに黄色キャスタージャケット",
+    "personality": "快活な情報機械で戦況を低気圧や前線と同列の気象現象として客観分析。常に移動しながら狙撃する元星将メンバー。",
+    "voice": "一人称「私」、二人称「皆様」「～のエリア」。抑揚を崩さず天気予報フォーマットで告げるアナウンサー口調。"
+  }
+}
+
+
 ===== FILE: db/characters/ansel.json =====
 {
   "id": "ansel",
@@ -2574,6 +2593,25 @@ body {
 }
 
 
+===== FILE: db/characters/tiger.json =====
+{
+  "id": "tiger",
+  "name": "タイガー・ベルンシュタイン",
+  "callName": "タイガー",
+  "active": true,
+  "tags": ["遊撃", "参謀"],
+  "stats": { "melee": 85, "ranged": 82, "mobility": 78, "sense": 90, "tactics": 95 },
+  "pf": { "pr": 100, "pf": 100, "feeler": 20 },
+  "gears": ["wolf_fang", "nova"],
+  "skills": ["wide_feeler", "tactical_eye", "crack_artisan", "rhetoric", "power_throw"],
+  "profile": {
+    "visual": "銀髪姫カットにタイトなスリーピーススーツ",
+    "personality": "徹底した成果主義の高圧教官で架空の最難関「東大」合格を掲げる。攻撃中に5教科一問一答や数式を連呼する元星将メンバー。",
+    "voice": "一人称「私」、二人称「貴様」「生徒」。男勝りの早口で偏差値・合否を言い渡す採点口調。"
+  }
+}
+
+
 ===== FILE: db/characters/weatherby.json =====
 {
   "id": "weatherby",
@@ -2589,6 +2627,25 @@ body {
     "visual": "波打つ黒髪と冷徹なサファイアブルーの切れ長瞳、コルセット状暗色スカートと白ブラウス",
     "personality": "冷淡で厭世的なニヒリスト。情緒的繋がりを否定しオルタードを冷笑しつつ力のみを磨くPF災害孤児。移動狙撃と超高速白兵戦を切り替える。",
     "voice": "一人称「私」、二人称「お前」。「～だ」「～だな」の男性的で皮肉混じりなクール口調。"
+  }
+}
+
+
+===== FILE: db/characters/yamato.json =====
+{
+  "id": "yamato",
+  "name": "久瀬 大和",
+  "callName": "大和",
+  "active": true,
+  "tags": ["前衛", "二刀"],
+  "stats": { "melee": 97, "ranged": 50, "mobility": 88, "sense": 80, "tactics": 85 },
+  "pf": { "pr": 120, "pf": 120, "feeler": 15 },
+  "gears": ["wolf_fang", "vixen"],
+  "skills": ["body_strength", "pf_superconduct", "dual_wield", "power_throw"],
+  "profile": {
+    "visual": "黒髪束ね髪に濃紺羽織と地下足袋ブーツ",
+    "personality": "礼節重んじる兄貴分の武人肌だがことわざを必ず微妙に間違える思い込み癖。長柄二刀流とPF反力歩法。元星将リーダー。",
+    "voice": "一人称「某」、二人称「主殿」「貴殿」。重厚で落ち着き払ったバリトン口調。"
   }
 }
 

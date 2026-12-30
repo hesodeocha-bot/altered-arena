@@ -14,6 +14,13 @@
     "active": true
   },
   {
+    "id": "ana",
+    "file": "ana.json",
+    "name": "アナ・テンペスタ",
+    "callName": "アナ",
+    "active": true
+  },
+  {
     "id": "ansel",
     "file": "ansel.json",
     "name": "アンセル・アルタイル",
@@ -210,10 +217,24 @@
     "active": true
   },
   {
+    "id": "tiger",
+    "file": "tiger.json",
+    "name": "タイガー・ベルンシュタイン",
+    "callName": "タイガー",
+    "active": true
+  },
+  {
     "id": "weatherby",
     "file": "weatherby.json",
     "name": "ウェザビィ・マイナン",
     "callName": "ウェザビィ",
+    "active": true
+  },
+  {
+    "id": "yamato",
+    "file": "yamato.json",
+    "name": "久瀬 大和",
+    "callName": "大和",
     "active": true
   },
   {
