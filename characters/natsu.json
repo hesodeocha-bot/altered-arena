@@ -1,0 +1,16 @@
+{
+  "id": "natsu",
+  "name": "柏木 ナツ",
+  "callName": "ナツ",
+  "active": true,
+  "tags": ["遊撃", "隠密"],
+  "stats": { "melee": 88, "ranged": 80, "mobility": 88, "sense": 86, "tactics": 84 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 15 },
+  "gears": ["noir", "cobra"],
+  "skills": ["body_strength", "ghost_master", "crack_artisan", "gun_fu"],
+  "profile": {
+    "visual": "青紫長髪に眠たげな菫色瞳",
+    "personality": "ソファと二度寝を愛する省エネ怠け者だが観察眼鋭く危機時は冷徹な暗殺者。",
+    "voice": "一人称「私」、二人称「君」。普段は間延び・戦闘時は感情希薄で淡々とした口調。"
+  }
+}
