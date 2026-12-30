@@ -56,6 +56,13 @@
     "active": true
   },
   {
+    "id": "heidi",
+    "file": "heidi.json",
+    "name": "ハイジ・レヴェナンス",
+    "callName": "ハイジ",
+    "active": true
+  },
+  {
     "id": "hina",
     "file": "hina.json",
     "name": "ヒナ・イエスタデイ",
@@ -81,6 +88,13 @@
     "file": "kokuma.json",
     "name": "告真",
     "callName": "告真",
+    "active": true
+  },
+  {
+    "id": "manny",
+    "file": "manny.json",
+    "name": "マニー・オルランド",
+    "callName": "マニー",
     "active": true
   },
   {
@@ -214,6 +228,13 @@
     "file": "yukito.json",
     "name": "小夜 雪兎",
     "callName": "雪兎",
+    "active": true
+  },
+  {
+    "id": "zex",
+    "file": "zex.json",
+    "name": "ゼクス・オラシオン",
+    "callName": "ゼクス",
     "active": true
   }
 ]
