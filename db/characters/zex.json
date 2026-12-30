@@ -1,0 +1,16 @@
+{
+  "id": "zex",
+  "name": "ゼクス・オラシオン",
+  "callName": "ゼクス",
+  "active": true,
+  "tags": ["重装", "前衛"],
+  "stats": { "melee": 90, "ranged": 70, "mobility": 82, "sense": 66, "tactics": 68 },
+  "pf": { "pr": 150, "pf": 120, "feeler": 10 },
+  "gears": ["hellion", "valiant"],
+  "skills": ["body_strength", "high_output_pf", "tenacity", "peak_flow"],
+  "profile": {
+    "visual": "ライオンのような金髪に白銀の騎士甲冑風防具",
+    "personality": "自らを聖騎士の末裔と信じる現実解離気味の誇り高き騎士。正直と勇気を尊び騙し討ちを嫌う。盾バッシュと光刃の「ナイトパルジ」。",
+    "voice": "一人称「俺」、二人称「貴公」「卿」。促音多用の演説口調で高揚時は「ナイト〇〇」の造語を叫ぶ。"
+  }
+}
