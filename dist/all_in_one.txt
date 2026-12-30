@@ -1,5 +1,5 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T16:18:23.417Z
+Generated: 2026-12-30T16:18:51.489Z
 Files: 52
 
 ===== FILE: index.html =====
@@ -1493,6 +1493,93 @@ body {
 }
 .ev-row.type-trap { border-left: 3px solid #b45309; background: #fffbeb; }
 .ev-badge.trap { background: #b45309; color: #fff; }
+/* Cool Arena System Voice */
+.sys-voice {
+  position: relative;
+  background: #16202e;
+  border: 1px solid #2b4560;
+  border-left: 4px solid #f59e0b;
+  border-right: 4px solid #38bdf8;
+  color: #f8fafc;
+  padding: 10px 16px;
+  font-family: "Chakra Petch", "Noto Sans JP", monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-align: center;
+  margin: 10px 0;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+}
+.sys-voice::before {
+  content: "ARENA SYS";
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #16202e;
+  background: #f59e0b;
+  padding: 1px 6px;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+/* Structured Character Tooltip */
+.popup {
+  max-width: 390px;
+}
+.pop-pf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 6px 0;
+}
+.pop-pf-cell {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  padding: 4px 6px;
+  text-align: center;
+}
+.pop-pf-lbl {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.pop-pf-val {
+  font-family: "Chakra Petch", "Noto Sans JP", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--main-bright);
+}
+.pop-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 5px 0 7px;
+}
+.pop-pill {
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 1px 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.pop-row {
+  font-size: 12.5px;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.pop-lbl {
+  color: var(--main-bright);
+  font-weight: 700;
+  margin-right: 4px;
+}
+.pop-note {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
 
 
 ===== FILE: rules/core.md =====
