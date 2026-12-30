@@ -1,5 +1,5 @@
 # Altered Arena Project Bundle (v2.0.0)
-Generated: 2026-12-30T14:12:27.366Z
+Generated: 2026-12-30T14:14:16.855Z
 Files: 19
 
 ===== FILE: index.html =====
@@ -146,7 +146,7 @@ Files: 19
   const ORIGIN_JP = { common: "共通", gear: "装備", personal: "個人" };
 
   function fmtPfLabel(s) {
-    if (s.pfMode === "free" || s.pfCost === 0 && s.pfMode !== "weapon" && s.pfMode !== "range") return "消費PF 0";
+    if (s.pfMode === "free" || (s.pfCost === 0 && s.pfMode !== "weapon" && s.pfMode !== "range")) return "消費PF 0";
     if (s.pfMode === "add") return `武器PF +${s.pfCost}`;
     if (s.pfMode === "range") return `追加PF ${s.pfCost}～`;
     if (s.pfMode === "weapon") return "使用武器PF";
@@ -160,6 +160,7 @@ Files: 19
   };
 
   let CURRENT_MATCH = null;
+  let CURRENT_UNITS = {};
   let ACTIVE_TURN = "all";
   let ACTIVE_DB_TAB = "skills";
   let SKILL_FILTER = "ALL";
@@ -261,7 +262,17 @@ Files: 19
     const sk = el.dataset.skill;
     const st = el.dataset.state;
     const gr = el.dataset.gear;
-    if (sk && DB.skillByName[sk]) {
+    const un = el.dataset.unit;
+    if (un && CURRENT_UNITS[un]) {
+      const u = CURRENT_UNITS[un];
+      const master = u.charId ? DB.charById[u.charId] : null;
+      const note = master?.profile?.personality ? `<div class="db-meta" style="margin-top:4px">${esc(master.profile.personality)}</div>` : "";
+      popup.innerHTML = `<div class="popup-title">[${esc(u.id)}] ${esc(u.name)}</div>
+        <div class="db-meta">プロテクション:${u.pr} ／ 活性PF:${u.pf} ／ フィーラー:${u.feeler ?? "-"}</div>
+        <div class="db-meta">${esc(u.stats || "")}</div>
+        <div>装備：${esc(u.gear || "")}</div>
+        <div class="db-meta">個人スキル：${esc(u.skills || u.personal || "")}</div>${note}`;
+    } else if (sk && DB.skillByName[sk]) {
       const d = DB.skillByName[sk];
       const tJp = TIMING_JP[d.timing] || d.timing;
       const altJp = d.altTiming ? ` / ${TIMING_JP[d.altTiming] || d.altTiming}` : "";
@@ -285,14 +296,14 @@ Files: 19
     popup.style.top = Math.min(window.innerHeight - r.height - 10, Math.max(10, y + 12)) + "px";
   }
   document.addEventListener("mouseover", e => {
-    const t = e.target.closest("[data-skill],[data-state],[data-gear]");
+    const t = e.target.closest("[data-unit],[data-skill],[data-state],[data-gear]");
     if (t) showPopup(t, e.clientX, e.clientY);
   });
   document.addEventListener("mouseout", e => {
-    if (e.target.closest("[data-skill],[data-state],[data-gear]")) popup.classList.add("hidden");
+    if (e.target.closest("[data-unit],[data-skill],[data-state],[data-gear]")) popup.classList.add("hidden");
   });
   document.addEventListener("click", e => {
-    const t = e.target.closest("[data-skill],[data-state],[data-gear]");
+    const t = e.target.closest("[data-unit],[data-skill],[data-state],[data-gear]");
     if (t) showPopup(t, e.clientX, e.clientY);
     else popup.classList.add("hidden");
   });
@@ -589,8 +600,9 @@ Files: 19
         const body = m[2].trim();
         const u = uByName[sp];
         const sideCls = u ? (u.side === "A" ? "side-a" : "side-b") : "";
+        const unitAttr = u ? ` data-unit="${esc(u.id)}" tabindex="0"` : "";
         return `<div class="quote-bubble-row">
-          <div class="quote-speaker-badge ${sideCls}">${esc(sp)}</div>
+          <div class="quote-speaker-badge ${sideCls}"${unitAttr}>${esc(sp)}</div>
           <div class="quote-bubble ${sideCls}">${esc(body)}</div>
         </div>`;
       }
@@ -626,7 +638,9 @@ Files: 19
         return `<div class="ev-line-judge"><span class="judge-core">${coreHtml}</span>${applyHtml}</div>`;
       }
       if (isLast && !/^【/.test(line)) {
-        return `<div class="ev-line-res">${fmtText(line.replace(/^結果[\s：:]+/, ""))}</div>`;
+        const resHtml = fmtText(line.replace(/^結果[\s：:]+/, ""))
+          .replace(/(PR\s*-\d+(?:ダメージ)?)/g, '<span class="dmg-hi">$1</span>');
+        return `<div class="ev-line-res">${resHtml}</div>`;
       }
       return `<div>${fmtText(line)}</div>`;
     }).join("");
@@ -646,7 +660,7 @@ Files: 19
     return `<div class="roster-col ${side}">
       <div class="roster-title">${esc(team.name)} 編成一覧</div>
       ${(team.roster || []).map(u => `<div class="roster-card">
-        <div class="roster-head"><span>[${esc(u.id)}] ${esc(u.name)}</span><span>PR:${u.pr} / PF:${u.pf} / フィーラー:${u.feeler ?? "-"}</span></div>
+        <div class="roster-head"><span><span class="tip-unit" tabindex="0" data-unit="${esc(u.id)}">[${esc(u.id)}]</span> <span class="tip-unit" tabindex="0" data-unit="${esc(u.id)}">${esc(u.name)}</span></span><span>PR:${u.pr} / PF:${u.pf} / フィーラー:${u.feeler ?? "-"}</span></div>
         <div class="roster-meta">能力：${esc(u.stats || "")}<br>装備：${esc(u.gear || "")}<br>個人スキル：${fmtText(u.skills || u.personal || "")}</div>
       </div>`).join("")}
     </div>`;
@@ -656,6 +670,7 @@ Files: 19
     const root = $("replayContainer");
     const m = CURRENT_MATCH;
     if (!m) {
+      CURRENT_UNITS = {};
       root.innerHTML = `<div class="empty">試合データがありません。アーカイブを選ぶか、「JSON貼付」から試合JSONを読み込んでください。</div>`;
       return;
     }
@@ -671,6 +686,7 @@ Files: 19
     });
     register(m.teamA, "A");
     register(m.teamB, "B");
+    CURRENT_UNITS = uMap;
 
     const livePr = {};
     const liveDown = {};
@@ -709,7 +725,6 @@ Files: 19
       const moveStart = {};
       (t.moves || []).forEach(mv => { if (mv.path?.length >= 2 && !moveStart[mv.id]) moveStart[mv.id] = mv.path[0]; });
 
-      // ターン開始時のスナップショットを構築（イベントPR差分で追跡した開始時PRを優先）
       const startStats = ["A-1", "A-2", "A-3", "B-1", "B-2", "B-3"].map(id => {
         const base = uMap[id];
         if (!base) return null;
@@ -737,7 +752,6 @@ Files: 19
 
       prevStats = Object.fromEntries(startStats.map(s => [s.id, s]));
 
-      // ログ描画＆ターン内PR変動の適用
       const logsHtml = (t.logs || []).map(l => {
         const actorUnit = uMap[l.actor];
         const side = actorUnit?.side === "A" ? "a" : "b";
@@ -775,7 +789,7 @@ Files: 19
         </div>` : "";
 
         return `<div class="log-item log-${side}">
-          <div class="log-actor">[${esc(l.actor)}] ${esc(actorUnit?.name || "")}</div>
+          <div class="log-actor"><span class="tip-unit" tabindex="0" data-unit="${esc(l.actor)}">[${esc(l.actor)}] ${esc(actorUnit?.name || "")}</span></div>
           ${l.plan ? `<div class="log-plan-box"><span class="log-meta-lbl">方針：</span>${fmtText(l.plan)}</div>` : ""}
           ${l.prep ? `<div class="log-meta-line"><span class="log-meta-lbl">準備：</span>${fmtText(l.prep)}</div>` : ""}
           ${renderQuoteBlock(pre, uByName)}
@@ -808,14 +822,14 @@ Files: 19
         const boardHtml = grid.map((row, r) => row.map((tok, c) => {
           const coord = "ABCDEFGH"[c] + (r + 1);
           const uid = unitAt[coord];
-          return `<div class="cell ${cellCls(tok)}">${uid ? `<div class="${uid.startsWith("A") ? "unit-a" : "unit-b"}">${uid}</div>` : esc(tok)}</div>`;
+          return `<div class="cell ${cellCls(tok)}">${uid ? `<div class="${uid.startsWith("A") ? "unit-a" : "unit-b"}" tabindex="0" data-unit="${uid}">${uid}</div>` : esc(tok)}</div>`;
         }).join("")).join("");
 
         const ordHtml = (t.order || []).map(o => {
           const id = typeof o === "string" ? o : o.id;
           const u = uMap[id];
           const label = u?.callName || id;
-          return `<span class="order-chip ${id.startsWith("A") ? "a" : "b"}">${esc(label)}${typeof o === "object" && o.tactics ? `<span class="order-tac">(戦術${o.tactics})</span>` : ""}</span>`;
+          return `<span class="order-chip ${id.startsWith("A") ? "a" : "b"}" tabindex="0" data-unit="${esc(id)}">${esc(label)}${typeof o === "object" && o.tactics ? `<span class="order-tac">(戦術${o.tactics})</span>` : ""}</span>`;
         }).join(`<span class="order-sep">▶</span>`);
 
         const ep = t.endPhase || {};
@@ -838,7 +852,7 @@ Files: 19
               </div>
               <div class="status-list">${startStats.map(s => `<div class="unit-stat side-${s.side.toLowerCase()} ${s.down ? "down" : ""}">
                 <div class="stat-top">
-                  <span class="stat-name">[${s.id}] ${esc(s.name)}${s.down ? "" : ` (${esc(s.pos)})`}</span>
+                  <span class="stat-name tip-unit" tabindex="0" data-unit="${s.id}">[${s.id}] ${esc(s.name)}${s.down ? "" : ` (${esc(s.pos)})`}</span>
                   ${s.down ? `<span class="stat-state down-badge">脱落</span>` : (s.state && s.state !== "平常" ? `<span class="stat-state" data-state="${esc(s.state.split(",")[0].trim())}">${esc(s.state)}</span>` : "")}
                 </div>
                 ${!s.down && s.equipped ? `<div class="stat-gear-row"><div>装着：${esc(s.equipped)}</div>${s.stored?.length ? `<div class="gear-stored">格納：${esc(s.stored.join(", "))}</div>` : ""}</div>` : ""}
@@ -873,7 +887,7 @@ Files: 19
           <div class="roster-col a"><div class="roster-title">生存ユニット</div><div class="res-list">${(r.survivors || []).map(x => `<div class="res-item">${fmtText(x)}</div>`).join("")}</div></div>
           <div class="roster-col b"><div class="roster-title">脱落記録</div><div class="res-list">${(r.fallen || []).map(x => `<div class="res-item">${fmtText(x)}</div>`).join("")}</div></div>
         </div>
-        ${(r.comments || []).length ? `<div class="comment-grid">${r.comments.map(c => `<div class="comment-card ${c.side === "A" ? "a" : "b"}"><div class="comment-name">[${esc(c.id)}] ${esc(c.name)}</div><div>「${esc(c.text)}」</div></div>`).join("")}</div>` : ""}
+        ${(r.comments || []).length ? `<div class="comment-grid">${r.comments.map(c => `<div class="comment-card ${c.side === "A" ? "a" : "b"}"><div class="comment-name"><span class="tip-unit" tabindex="0" data-unit="${esc(c.id)}">[${esc(c.id)}] ${esc(c.name)}</span></div><div>「${esc(c.text)}」</div></div>`).join("")}</div>` : ""}
         ${r.summary ? `<div class="commentary-wrap" style="margin-top:14px"><div class="commentary-speaker">試合総評<br>MVP</div><div class="novel-box">${fmtText(r.summary)}</div></div>` : ""}
       </div>`;
     }
@@ -1438,6 +1452,41 @@ body {
 .ev-row.type-ambush.is-special,
 .ev-row.type-state.is-special {
   box-shadow: inset 3px 0 0 var(--main);
+}
+
+/* Judge Number & Damage Highlight & Unit Hover */
+.judge-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Chakra Petch", "Noto Sans JP", sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: var(--main-bright);
+  padding: 3px 9px;
+  margin: 0 3px;
+  vertical-align: middle;
+}
+.dmg-hi {
+  display: inline-block;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #f87171;
+  padding: 1px 8px;
+  margin: 0 2px;
+  font-weight: 900;
+  font-family: "Chakra Petch", "Noto Sans JP", sans-serif;
+  letter-spacing: 0.02em;
+}
+.tip-unit {
+  cursor: help;
+  border-bottom: 1px dotted currentColor;
+}
+.unit-a, .unit-b, .order-chip, .quote-speaker-badge[data-unit] {
+  cursor: help;
 }
 
 
