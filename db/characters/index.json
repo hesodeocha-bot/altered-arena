@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "id": "akira",
+    "file": "alonzo.json",
+    "name": "アキラ・バートン",
+    "callName": "アキラ",
+    "active": true
+  }
+]
