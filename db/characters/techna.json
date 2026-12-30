@@ -1,0 +1,16 @@
+{
+  "id": "techna",
+  "name": "テクナ・ノーベンバーズ〔Dr.テクナ〕",
+  "callName": "テクナ",
+  "active": true,
+  "tags": ["後衛", "参謀"],
+  "stats": { "melee": 78, "ranged": 85, "mobility": 82, "sense": 92, "tactics": 96 },
+  "pf": { "pr": 80, "pf": 100, "feeler": 20 },
+  "gears": ["vulture:3", "motor_gale"],
+  "skills": ["wide_feeler", "data_analysis", "tactical_eye", "rhetoric", "peak_flow"],
+  "profile": {
+    "visual": "青髪ショートに丸眼鏡と白衣カーディガン",
+    "personality": "他者を実験対象か助手扱いする生意気な飛び級天才少女。未知の現象や強敵に興奮するマッド気質。",
+    "voice": "一人称「ボク」、二人称「キミ」。理路整然かつ小馬鹿にした敬語口調。"
+  }
+}
