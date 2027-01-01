@@ -580,10 +580,11 @@
     CURRENT_UNITS = uMap;
 
     const livePr = {};
+    const livePf = {};
     const liveDown = {};
     const prevEnd = {};
     let prevStats = {};
-    Object.values(uMap).forEach(u => { livePr[u.id] = u.pr; liveDown[u.id] = false; });
+    Object.values(uMap).forEach(u => { livePr[u.id] = u.pr; livePf[u.id] = u.pf; liveDown[u.id] = false; });
 
     const destroyed = new Set();
     let lastOverlays = {};
@@ -632,7 +633,7 @@
           pos: startPos,
           pr: down ? 0 : livePr[id],
           maxPr: base.pr,
-          pf: cur?.pf ?? prev?.pf ?? base.pf,
+          pf: cur?.pf !== undefined ? Number(cur.pf) : (livePf[id] ?? base.pf),
           maxPf: base.pf,
           equipped: cur?.equipped ?? prev?.equipped ?? "",
           stored: cur?.stored ?? prev?.stored ?? [],
@@ -691,10 +692,16 @@
         </div>`;
       }).join("");
 
+startStats.forEach(s => { livePf[s.id] = s.pf; });
+      (t.endPhase?.pfRecovery || []).forEach(r => {
+        if (!r || !r.id || !uMap[r.id]) return;
+        if (r.after != null) livePf[r.id] = Number(r.after);
+        else if (r.gain != null) livePf[r.id] = Math.min(uMap[r.id].pf, livePf[r.id] + Number(r.gain));
+      });
       (t.moves || []).forEach(mv => { if (mv.path?.length) prevEnd[mv.id] = mv.path[mv.path.length - 1]; });
       (t.destroyed || []).forEach(c => destroyed.add(c));
       if (t.overlays !== undefined && t.overlays !== null) lastOverlays = t.overlays;
-
+      
       if (ACTIVE_TURN === "all" || ACTIVE_TURN === String(t.turn)) {
         const grid = Array.from({ length: 8 }, (_, r) => {
           const line = String(baseMap[r] || "").replace(/^\d+\s*:\s*/, "");
